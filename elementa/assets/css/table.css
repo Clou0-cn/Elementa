@@ -528,6 +528,44 @@
   .hint-narrow { max-width: 6.5rem; text-align: right; }
 }
 
+/* Short desktop windows: quietly tighten the masthead and tile height so the
+   whole atlas — all seven periods plus the f-block rows — stays on one screen. */
+@media (min-width: 1181px) and (max-height: 980px) {
+  .periodic-main { padding-top: 9px; padding-bottom: 4px; }
+  .atlas-head { margin-bottom: 7px; }
+  .atlas-title-wrap { font-size: clamp(52px, 4.15vw, 65px); }
+  .atlas-intro { max-width: 46rem; }
+  .atlas-lede { margin-bottom: 4px; font-size: clamp(18px, 1.25vw, 20px); line-height: 1.45; }
+  .atlas-desc { font-size: 13.5px; line-height: 1.62; }
+  .family-filters { padding: 0; }
+  .result-row { min-height: 18px; margin: 2px 3px 3px; }
+  .result-status, .table-hint { line-height: 1.4; }
+  .periodic-scroll { padding-top: 1px; padding-bottom: 4px; }
+  .group-numbers { margin-bottom: 2px; }
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.845; }
+  .tile-number, .tile-mass { top: clamp(5px, 0.46vw, 7px); }
+  .tile-symbol { font-size: clamp(21px, 1.7vw, 27px); }
+  .tile-name { margin-top: clamp(1.5px, 0.18vw, 3px); font-size: clamp(10px, 0.72vw, 11.5px); }
+  .table-footnote { margin-top: 1px; line-height: 1.5; }
+}
+
+@media (min-width: 1340px) and (max-height: 880px) {
+  .site-header { height: 64px; }
+  .periodic-main { padding-top: 7px; padding-bottom: 4px; }
+  .atlas-head { margin-bottom: 7px; }
+  .atlas-title-wrap { font-size: clamp(48px, 3.75vw, 54px); }
+  .atlas-intro { padding-bottom: 0; }
+  .atlas-lede { margin-bottom: 0; font-size: clamp(17px, 1.18vw, 19px); line-height: 1.4; }
+  .atlas-desc { display: none; }
+  .result-row { min-height: 16px; margin: 1px 3px 2px; }
+  .periodic-scroll { padding-bottom: 3px; }
+  .group-numbers { margin-bottom: 1px; }
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.81; }
+  .tile-symbol { font-size: clamp(20px, 1.58vw, 25px); }
+  .tile-name { font-size: clamp(10px, 0.68vw, 11px); }
+  .table-footnote { margin-top: 1px; font-size: 10px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .family-chip, .family-chip:hover,
   .element-tile, .element-tile:hover,
