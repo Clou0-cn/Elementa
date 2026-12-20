@@ -32,7 +32,7 @@
     <nav class="primary-nav" aria-label="主导航">
       <a href="index.html?skipintro=1">首页</a>
       <a href="table.html" aria-current="page">元素周期表</a>
-      <a href="#soon" data-soon="原子模型">原子模型</a>
+      <a href="element.html?z=6">原子模型</a>
     </nav>
 
     <p class="site-status"><span class="status-dot" aria-hidden="true"></span><span class="status-long">118 种元素已就位</span></p>
@@ -65,7 +65,7 @@
 
       <div class="result-row">
         <p class="result-status" id="resultStatus" role="status" aria-live="polite">118 种元素，全部呈现</p>
-        <p class="table-hint"><span class="hint-wide">悬停预览 · 点击打开元素档案 · 方向键可移动</span><span class="hint-narrow">左右滑动 · 轻触元素查看档案</span></p>
+        <p class="table-hint"><span class="hint-wide">点击进入元素档案 · 方向键可移动 · Enter 打开</span><span class="hint-narrow">左右滑动 · 轻触元素查看 3D 原子</span></p>
       </div>
 
       <div class="periodic-scroll" id="periodicScroll" tabindex="0" aria-label="元素周期表，可横向滚动">
@@ -78,54 +78,6 @@
       <p class="table-footnote">相对原子质量与电子排布采用 PubChem 周期表数据；放射性及人工合成元素的数值为代表性值。</p>
     </section>
   </main>
-
-  <!-- 元素档案：点击任意方格打开 -->
-  <dialog class="element-dialog" id="elementDialog" aria-labelledby="dialogName">
-    <div class="dialog-card">
-      <div class="dialog-top">
-        <p class="dialog-kicker">元素档案 <span>ELEMENT FILE</span></p>
-        <button class="dialog-close" id="dialogClose" type="button" aria-label="关闭元素档案">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-
-      <div class="dialog-hero" aria-hidden="true">
-        <span class="dialog-number" id="dialogHeroNumber">006</span>
-        <span class="dialog-symbol" id="dialogSymbol">C</span>
-        <span class="dialog-hero-mass" id="dialogHeroMass">12.011</span>
-      </div>
-
-      <div class="dialog-name-row">
-        <h2 id="dialogName">碳</h2>
-        <div class="dialog-latin">
-          <span id="dialogNameEn">Carbon</span>
-          <i id="dialogFamily" lang="zh-CN">非金属</i>
-        </div>
-      </div>
-
-      <dl class="dialog-facts">
-        <div><dt>原子序数</dt><dd id="dialogNumber">6</dd></div>
-        <div><dt>相对原子质量</dt><dd id="dialogMass">12.011</dd></div>
-        <div><dt>周期</dt><dd id="dialogPeriod">2</dd></div>
-        <div><dt id="dialogGroupLabel">族</dt><dd id="dialogGroup">14</dd></div>
-      </dl>
-
-      <div class="dialog-config">
-        <span class="dialog-label">电子排布</span>
-        <code id="dialogConfig">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>2</sup></code>
-        <span class="dialog-predicted" id="dialogPredicted" hidden>理论预测值</span>
-      </div>
-
-      <div class="dialog-next">
-        <span class="dialog-next-dot" aria-hidden="true"></span>
-        <p><strong>3D 原子模型与完整元素档案</strong><span>下一阶段呈现</span></p>
-      </div>
-    </div>
-  </dialog>
-
-  <div class="toast" id="siteToast" role="status" aria-live="polite">
-    <span class="toast-dot" aria-hidden="true"></span><span id="toastText"></span>
-  </div>
 
   <script src="assets/js/elements-data.js"></script>
   <script src="assets/js/table.js"></script>

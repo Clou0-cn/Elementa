@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="元素志 ELEMENTA 元素档案：可旋转、缩放的三维电子层示意模型，以及原子序数、原子量、电子排布等资料。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F5F9FF">
+  <title>元素档案 — 元素志 ELEMENTA</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/element.css">
+</head>
+<body class="element-page">
+  <a class="skip-link" href="#elementMain">跳到主要内容</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html?skipintro=1" aria-label="元素志 ELEMENTA 首页">
+      <span class="brand-glyph" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="currentColor"/>
+          <path d="M12 11.5h16M12 20h12.5M12 28.5h16" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+          <circle cx="29.5" cy="20" r="2.2" fill="#9ED8FF"/>
+        </svg>
+      </span>
+      <span class="brand-word">
+        <strong>ELEMENTA</strong>
+        <span class="brand-cn">元素志</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label="主导航">
+      <a href="index.html?skipintro=1">首页</a>
+      <a href="table.html">元素周期表</a>
+      <a href="element.html?z=6" aria-current="page">原子模型</a>
+    </nav>
+
+    <p class="site-status"><span class="status-dot" aria-hidden="true"></span><span class="status-long">118 种元素已就位</span></p>
+  </header>
+
+  <main class="element-main" id="elementMain">
+    <div class="element-topline">
+      <a class="back-link" href="table.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        <span>返回元素周期表</span>
+      </a>
+      <p class="element-crumb">元素档案 <span aria-hidden="true">/</span> 第 <b id="crumbNumber">06</b> 号元素</p>
+    </div>
+
+    <div class="element-layout">
+      <header class="element-identity">
+        <div class="identity-badges">
+          <span class="family-badge" id="elementFamily">非金属</span>
+          <span class="predicted-badge" id="identityPredicted" hidden>电子排布为理论预测</span>
+        </div>
+        <div class="element-title-row">
+          <span class="hero-symbol" id="heroSymbol" aria-hidden="true">C</span>
+          <div class="hero-names">
+            <h1 id="elementName">碳</h1>
+            <p id="elementNameEn">Carbon</p>
+          </div>
+        </div>
+        <p class="element-position" id="elementPosition">第 2 周期 · 第 14 族</p>
+      </header>
+
+      <section class="atom-panel" aria-labelledby="atomCaption">
+        <div class="atom-stage" id="atomStage">
+          <div class="stage-head">
+            <p class="stage-title" id="atomCaption"><span class="stage-dot" aria-hidden="true"></span>三维原子模型</p>
+            <p class="stage-z" id="stageZ">Z = 06</p>
+          </div>
+
+          <canvas id="atomCanvas" role="application" aria-roledescription="可旋转的三维模型" tabindex="0" aria-label="原子的三维电子层模型">
+            你的浏览器不支持 Canvas，无法显示三维原子模型。
+          </canvas>
+
+          <div class="atom-loader" id="atomLoader" role="status">
+            <span class="loader-orbit" aria-hidden="true"></span>
+            <span>正在构建原子模型</span>
+          </div>
+
+          <div class="atom-fallback" id="atomFallback" hidden></div>
+
+          <p class="stage-hint"><span class="hint-mouse">拖动旋转 · 滚轮缩放 · 方向键可操作</span><span class="hint-finger">单指拖动旋转 · 双指缩放</span></p>
+
+          <div class="atom-controls" role="group" aria-label="原子模型控制">
+            <button class="atom-button toggle-button" id="toggleSpin" type="button" aria-pressed="true" title="暂停或继续自动旋转">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.35 5.65M20 4v7h-7"/></svg>
+              <span>自动旋转</span>
+            </button>
+            <span class="control-divider" aria-hidden="true"></span>
+            <button class="atom-button icon-button" id="zoomOut" type="button" aria-label="缩小原子模型" title="缩小">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <button class="atom-button icon-button" id="zoomIn" type="button" aria-label="放大原子模型" title="放大">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
+            </button>
+            <button class="atom-button icon-button reset-button" id="resetView" type="button" aria-label="复位视角" title="复位视角">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.35 5.65M4 20v-7h7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="element-data" aria-label="元素与原子数据">
+        <dl class="fact-grid">
+          <div><dt>原子序数</dt><dd id="factNumber">6</dd></div>
+          <div><dt>相对原子质量</dt><dd id="factMass">12.011</dd></div>
+          <div><dt>周期</dt><dd id="factPeriod">2</dd></div>
+          <div><dt id="factGroupLabel">族</dt><dd id="factGroup">14</dd></div>
+        </dl>
+
+        <div class="particle-strip" aria-label="粒子数量">
+          <span class="particle"><i class="particle-dot proton" aria-hidden="true"></i>质子 <b id="protonCount">6</b></span>
+          <span class="particle"><i class="particle-dot neutron" aria-hidden="true"></i>中子 <b id="neutronCount">6</b></span>
+          <span class="particle"><i class="particle-dot electron" aria-hidden="true"></i>电子 <b id="electronCount">6</b></span>
+        </div>
+
+        <div class="config-card">
+          <div class="config-head">
+            <span class="config-label">电子排布</span>
+            <span class="predicted-inline" id="configPredicted" hidden>理论预测值</span>
+          </div>
+          <code class="config-main" id="configMain">[He] 2s<sup>2</sup> 2p<sup>2</sup></code>
+          <div class="shells-line">
+            <span class="shells-label">电子层</span>
+            <div class="shell-chips" id="shellChips"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="model-note"><span>模型说明</span>电子层是便于理解的示意：电子并不沿固定轨道绕核旋转，真实电子以概率云的形式分布。模型按质子数、中子数与电子层排布生成。<span id="predictedNote" hidden>该元素的电子排布为理论预测值。</span></p>
+  </main>
+
+  <script src="assets/js/elements-data.js"></script>
+  <script src="assets/vendor/three.min.js"></script>
+  <script src="assets/js/element.js"></script>
+</body>
+</html>
