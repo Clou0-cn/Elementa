@@ -48,7 +48,6 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const cursor = document.getElementById('fieldCursor');
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = motionQuery.matches;
 
@@ -88,13 +87,6 @@
       p.active = true;
     }
     render();
-  }
-
-  function positionCursor() {
-    const p = state.pointer;
-    if (!cursor) return;
-    cursor.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-    cursor.style.opacity = String(Math.min(1, Math.max(0, p.strength * 1.1)));
   }
 
   // Radial displacement: lines gather into soft folds around the ambient wells.
@@ -185,7 +177,6 @@
 
   function render() {
     drawField(state.time);
-    if (state.pointer.active) positionCursor();
   }
 
   function tick(now) {
@@ -206,7 +197,6 @@
     if (p.targetStrength === 0 && p.strength < 0.004) {
       p.strength = 0;
       p.active = false;
-      if (cursor) cursor.style.opacity = '0';
     }
 
     render();
@@ -243,7 +233,6 @@
       p.y = p.ty;
       p.strength = 0;
       p.active = true;
-      positionCursor();
     }
     p.targetStrength = 1;
   }
@@ -286,7 +275,6 @@
         p.targetStrength = 0;
         p.strength = 0;
         p.active = false;
-        if (cursor) cursor.style.opacity = '0';
         state.time = 0;
         render();
       } else {
