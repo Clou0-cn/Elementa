@@ -263,7 +263,7 @@
   z-index: 2;
   left: var(--pad);
   right: var(--pad);
-  bottom: clamp(46px, 6.6vh, 68px);
+  bottom: clamp(52px, 7.3vh, 74px);
   isolation: isolate;
   font-size: var(--title-size);
   pointer-events: none;
@@ -292,7 +292,7 @@
   position: absolute;
   z-index: 1;
   left: 0.62em;
-  bottom: -0.042em;
+  bottom: -0.14em;
   margin: 0;
   color: transparent;
   font-family: var(--font-display);
@@ -389,7 +389,7 @@ html.is-loading .ticker-track { animation-play-state: paused; }
   .hero-copy { top: 30px; }
   .hero-actions { margin-top: 22px; }
   .field { height: 66%; }
-  .title-lockup { bottom: 52px; --title-size: clamp(72px, 10.9vw, 154px); }
+  .title-lockup { bottom: 58px; --title-size: clamp(72px, 10.9vw, 154px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
