@@ -117,8 +117,11 @@
       // A restrained local ripple: enough to answer the pointer without pinching nearby lines.
       wells.push([p.x, p.y, 68 * p.strength, Math.max(60, H * 0.10)]);
     }
-    for (const trace of p.trail) {
-      if (trace.strength > 0.015) wells.push([trace.x, trace.y, 11 * trace.strength, Math.max(52, H * 0.078)]);
+    // The path memory only blooms once the pointer leaves, so movement stays just as calm.
+    if (p.targetStrength === 0) {
+      for (const trace of p.trail) {
+        if (trace.strength > 0.015) wells.push([trace.x, trace.y, 10 * trace.strength, Math.max(54, H * 0.09)]);
+      }
     }
 
     const count = Math.max(58, Math.round(W / 11.5));
@@ -200,25 +203,12 @@
     p.x += (p.tx - p.x) * Math.min(1, ease * 1.5);
     p.y += (p.ty - p.y) * Math.min(1, ease * 1.5);
     // Arrive quickly, but let the deformation linger and dissolve slowly like a wake.
-    const response = p.targetStrength > p.strength ? 4.2 : 0.6;
+    const response = p.targetStrength > p.strength ? 4.2 : 0.9;
     p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * response);
-
-    // Sample the pointer's own eased path, so even a fast jump leaves a soft wake.
-    if (p.targetStrength > 0.5 && p.strength > 0.02) {
-      if (p.lastTrailX === null) {
-        p.lastTrailX = p.x;
-        p.lastTrailY = p.y;
-      } else if (Math.hypot(p.x - p.lastTrailX, p.y - p.lastTrailY) >= 22) {
-        p.trail.push({ x: p.lastTrailX, y: p.lastTrailY, strength: 1 });
-        if (p.trail.length > 4) p.trail.shift();
-        p.lastTrailX = p.x;
-        p.lastTrailY = p.y;
-      }
-    }
     for (let index = p.trail.length - 1; index >= 0; index--) {
       const trace = p.trail[index];
-      trace.strength += (0 - trace.strength) * Math.min(1, dt * 0.58);
-      if (trace.strength < 0.012) p.trail.splice(index, 1);
+      trace.strength += (0 - trace.strength) * Math.min(1, dt * 0.78);
+      if (trace.strength < 0.015) p.trail.splice(index, 1);
     }
     if (p.targetStrength === 0 && p.strength < 0.004) {
       p.strength = 0;
@@ -254,18 +244,20 @@
     // The swelling follows the pointer across the WHOLE width, including the text side.
     p.tx = clamp(x, 4, Math.max(4, rect.width - 4));
     p.ty = clamp(y, 4, Math.max(4, rect.height - 4));
+    if (p.lastTrailX === null) {
+      p.lastTrailX = p.tx;
+      p.lastTrailY = p.ty;
+    } else if (Math.hypot(p.tx - p.lastTrailX, p.ty - p.lastTrailY) >= 24) {
+      p.trail.push({ x: p.tx, y: p.ty, strength: 1 });
+      if (p.trail.length > 4) p.trail.shift();
+      p.lastTrailX = p.tx;
+      p.lastTrailY = p.ty;
+    }
     if (!p.active) {
       p.x = p.tx;
       p.y = p.ty;
       p.strength = 0;
       p.active = true;
-    }
-    if (p.lastTrailX === null) {
-      // First entry (or re-entry) should feel immediate and never draw a trail across the idle page.
-      p.x = p.tx;
-      p.y = p.ty;
-      p.lastTrailX = p.x;
-      p.lastTrailY = p.y;
     }
     p.targetStrength = 1;
   }
