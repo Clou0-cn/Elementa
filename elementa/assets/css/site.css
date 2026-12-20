@@ -1,0 +1,178 @@
+/* ════════════════════════════════════════════════════════════════════
+   ELEMENTA · foundations
+   A small self-hosted variable serif + sans pair. No network requests.
+   ════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Elementa Serif";
+  src: url("../fonts/elementa-serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Elementa Sans";
+  src: url("../fonts/elementa-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f5f9ff;
+  --paper-deep: #edf5ff;
+  --surface: #ffffff;
+  --ink: #0a2354;
+  --ink-2: #475d82;
+  --ink-3: #5e7292;
+  --cobalt: #175cff;
+  --cobalt-deep: #0b3fb8;
+  --azure: #63b9ff;
+  --mist: #dcebff;
+  --line: rgba(20, 72, 160, 0.16);
+  --line-strong: rgba(20, 72, 160, 0.26);
+  --font-display: "Elementa Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-sans: "Bahnschrift", "Elementa Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --pad: clamp(24px, 3.45vw, 56px);
+  --header-h: clamp(68px, 5.2vw, 82px);
+  --ticker-h: 38px;
+  --z-grain: 20;
+  --z-toast: 30;
+  --z-loader: 100;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-width: 320px;
+  background: var(--paper);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(ellipse 62% 54% at 78% 30%, rgba(100, 183, 255, 0.13), transparent 68%),
+    radial-gradient(ellipse 32% 36% at 8% 88%, rgba(94, 159, 255, 0.07), transparent 72%),
+    var(--paper);
+}
+
+/* Faint porcelain grain over the pale paper, never over the loader. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+a { color: inherit; }
+::selection { background: var(--mist); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 200;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: none; }
+
+/* The brand tile: E lines inside a cobalt rounded square, one azure electron. */
+.brand-glyph { display: block; width: 38px; height: 38px; flex: none; }
+.brand-glyph svg { display: block; width: 100%; height: 100%; }
+.brand-word { display: inline-flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.brand-word strong {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.145em;
+  line-height: 1;
+}
+.brand-cn {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}
+
+/* Lightweight inline notice for destinations that will be added in the next phase. */
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 50%;
+  bottom: clamp(24px, 5vh, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px 12px 15px;
+  border: 1px solid rgba(151, 204, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(10, 35, 84, 0.94);
+  box-shadow: 0 16px 40px rgba(10, 35, 84, 0.22);
+  color: #fff;
+  font-family: "Elementa Sans", var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  backdrop-filter: blur(8px);
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--azure); box-shadow: 0 0 0 4px rgba(99, 185, 255, 0.16); flex: none; }
+
+@media (max-width: 760px) {
+  .brand-glyph { width: 32px; height: 32px; }
+  .brand-word { gap: 8px; }
+  .brand-word strong { font-size: 14px; letter-spacing: 0.12em; }
+  .brand-cn { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .toast { transition: none; }
+}

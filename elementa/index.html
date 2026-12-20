@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="元素志 ELEMENTA——一张清透的蓝白元素周期表。移动光标，扰动电子云；118 种元素，各归其位。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F5F9FF">
+  <title>元素志 ELEMENTA — 万物，各归其位。</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        root.classList.add('js');
+        if (!new URLSearchParams(location.search).has('skipintro')) root.classList.add('is-loading');
+      } catch (error) {
+        root.classList.add('is-loading');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/loader.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <noscript><style>.page-loader{display:none!important}</style></noscript>
+</head>
+<body class="home">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- ── Loading：一张周期表从 H 逐格亮到 Og，资源就绪后淡出 ───────── -->
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="元素周期表正在依次填满，正在载入元素志">
+    <div class="loader-mark" aria-hidden="true">
+      <span class="brand-glyph">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="currentColor"/>
+          <path d="M12 11.5h16M12 20h12.5M12 28.5h16" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+          <circle cx="29.5" cy="20" r="2.2" fill="#9ED8FF"/>
+        </svg>
+      </span>
+      <span class="brand-word"><strong>ELEMENTA</strong><span class="brand-cn">元素志</span></span>
+    </div>
+
+    <div class="loader-core" aria-hidden="true">
+      <div class="mini-table" id="introTable"></div>
+      <p class="loading-copy"><span class="copy-number">118</span> 种元素，依次就位</p>
+    </div>
+  </div>
+
+  <!-- ── Homepage ──────────────────────────────────────────────────── -->
+  <div class="site-shell" id="siteShell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="元素志 ELEMENTA 首页">
+        <span class="brand-glyph" aria-hidden="true">
+          <svg viewBox="0 0 40 40" focusable="false">
+            <rect x="1" y="1" width="38" height="38" rx="9" fill="currentColor"/>
+            <path d="M12 11.5h16M12 20h12.5M12 28.5h16" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+            <circle cx="29.5" cy="20" r="2.2" fill="#9ED8FF"/>
+          </svg>
+        </span>
+        <span class="brand-word">
+          <strong>ELEMENTA</strong>
+          <span class="brand-cn">元素志</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="主导航">
+        <a href="index.html" aria-current="page">首页</a>
+        <a href="#soon" data-soon="元素周期表">元素周期表</a>
+        <a href="#soon" data-soon="原子模型">原子模型</a>
+      </nav>
+
+      <p class="site-status"><span class="status-dot" aria-hidden="true"></span>118 种元素已就位</p>
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="field" aria-hidden="true">
+          <canvas id="field"></canvas>
+          <div class="field-cursor" id="fieldCursor">
+            <span class="cursor-ring"></span>
+            <span class="cursor-core"></span>
+            <span class="cursor-readout"><b>06</b> C <i>碳</i></span>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <p class="lede">世界，由什么构成？</p>
+          <p class="desc">从一枚氢原子出发，118 种元素按质子数依次排列。它们藏在恒星、海水，也藏在你的每一次呼吸里。</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#soon" data-soon="元素周期表">
+              <span>打开元素周期表</span>
+              <span class="btn-orb" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </span>
+            </a>
+            <p class="field-hint">
+              <span class="hint-glyph" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="1.8" fill="currentColor" stroke="none"/></svg></span>
+              <span class="hint-desktop">移动光标，扰动电子云</span>
+              <span class="hint-touch">轻触屏幕，扰动电子云</span>
+            </p>
+          </div>
+        </div>
+
+        <h1 class="display-title" id="hero-title"><span class="title-line">万物，</span><span class="title-line">各归其位。</span></h1>
+
+        <div class="title-rail">
+          <span class="rail-cn">元素志 · 化学可视化图鉴</span>
+          <span class="rail-en">Everything, in its element.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="siteToast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span><span id="toastText"></span>
+  </div>
+
+  <script src="assets/js/elements-data.js"></script>
+  <script src="assets/js/home.js"></script>
+  <script src="assets/js/loader.js"></script>
+</body>
+</html>

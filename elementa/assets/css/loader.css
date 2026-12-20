@@ -1,0 +1,151 @@
+/* ════════════════════════════════════════════════════════════════════
+   Loading：only a periodic table, gradually filled then looping.
+   The overlay covers a fully prerendered homepage until the first sweep
+   is complete, then dissolves to reveal it.
+   ════════════════════════════════════════════════════════════════════ */
+
+html.is-loading { overflow: hidden; }
+html.is-loading body { overflow: hidden; }
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 44% 45% at 50% 46%, rgba(120, 188, 255, 0.15), transparent 72%),
+    radial-gradient(ellipse 76% 82% at 50% 48%, rgba(219, 237, 255, 0.34), transparent 80%),
+    var(--paper);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 420ms;
+}
+.page-loader[hidden] { display: none; }
+
+/* Porcelain grain lives inside the overlay so it sits above the loader's tinted paper. */
+.page-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.page-loader.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-mark {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: var(--header-h);
+  color: var(--cobalt);
+}
+.loader-mark .brand-glyph { width: 33px; height: 33px; }
+.loader-mark .brand-word { gap: 11px; }
+.loader-mark .brand-word strong { font-size: 15px; letter-spacing: 0.15em; }
+.loader-mark .brand-cn { padding-left: 11px; font-size: 14px; letter-spacing: 0.08em; }
+
+.loader-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(48rem, calc(100vw - 48px));
+  transform: translateY(-1.4vh);
+}
+
+.mini-table {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: clamp(2px, 0.28vw, 4.5px);
+  width: 100%;
+}
+
+.mcell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(25, 80, 178, 0.185);
+  border-radius: clamp(2.5px, 0.27vw, 6px);
+  background: rgba(255, 255, 255, 0.52);
+  color: rgba(22, 65, 150, 0.35);
+  font-family: var(--font-sans);
+  font-size: clamp(6px, 0.79vw, 12px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+  will-change: transform, background-color;
+}
+
+.mcell.is-filled {
+  border-color: rgba(23, 92, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+  background-color: var(--cobalt);
+  background-image: linear-gradient(145deg, #2c73ff 0%, #165af7 58%, #0e49df 100%);
+  box-shadow: 0 2px 7px rgba(23, 86, 212, 0.16);
+}
+
+.mcell.is-placeholder {
+  border: 0;
+  background: transparent;
+  color: rgba(71, 93, 130, 0.78);
+  font-size: clamp(5px, 0.65vw, 10px);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.loading-copy {
+  margin: clamp(19px, 2.6vh, 27px) 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+.copy-number {
+  margin-right: 0.1em;
+  color: var(--cobalt);
+  font-family: var(--font-sans);
+  font-size: 1.06em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .page-loader { padding: 20px 22px; }
+  .loader-mark { gap: 9px; }
+  .loader-mark .brand-glyph { width: 28px; height: 28px; }
+  .loader-mark .brand-word { gap: 8px; }
+  .loader-mark .brand-word strong { font-size: 13px; letter-spacing: 0.13em; }
+  .loader-core { width: calc(100vw - 44px); transform: translateY(-2vh); }
+  .mcell { font-size: clamp(6px, 1.75vw, 10px); }
+  .mcell.is-placeholder { display: none; }
+  .loading-copy { margin-top: 21px; font-size: 14px; letter-spacing: 0.075em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader { transition: none; }
+  .mcell { transition: none; will-change: auto; }
+}
