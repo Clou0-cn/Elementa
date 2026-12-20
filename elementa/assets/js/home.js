@@ -119,7 +119,8 @@
     ];
     const p = state.pointer;
     if (p.strength > 0.015) {
-      wells.push([p.x, p.y, 150 * p.strength, Math.max(82, H * 0.155)]);
+      // The original v1 lens, dialled down by roughly 15% (radius and strength).
+      wells.push([p.x, p.y, 126 * p.strength, Math.max(72, H * 0.132)]);
     }
 
     const count = Math.max(58, Math.round(W / 11.5));
@@ -161,7 +162,7 @@
     // The original cool breath of light around the focal point.
     if (p.strength > 0.02) {
       const px = p.x, py = p.y;
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.33);
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.29);
       glow.addColorStop(0, `rgba(85, 167, 255, ${0.14 * p.strength})`);
       glow.addColorStop(0.45, `rgba(129, 195, 255, ${0.075 * p.strength})`);
       glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
