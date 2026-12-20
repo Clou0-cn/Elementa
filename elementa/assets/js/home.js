@@ -60,7 +60,7 @@
     lastTick: 0,
     visible: true,
     revealed: false,
-    pointer: { x: 0, y: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, active: false, trail: [], lastTrailX: null, lastTrailY: null },
+    pointer: { x: 0, y: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, active: false },
   };
 
   function shouldRun() {
@@ -72,9 +72,6 @@
     const fieldRect = canvas.parentElement.getBoundingClientRect();
     state.w = Math.round(rect.width);
     state.h = Math.round(fieldRect.height);
-    state.pointer.trail = [];
-    state.pointer.lastTrailX = null;
-    state.pointer.lastTrailY = null;
     state.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.max(1, Math.round(state.w * state.dpr));
     canvas.height = Math.max(1, Math.round(state.h * state.dpr));
@@ -116,12 +113,6 @@
     if (p.strength > 0.015) {
       // A restrained local ripple: enough to answer the pointer without pinching nearby lines.
       wells.push([p.x, p.y, 68 * p.strength, Math.max(60, H * 0.10)]);
-    }
-    // The path memory only blooms once the pointer leaves, so movement stays just as calm.
-    if (p.targetStrength === 0) {
-      for (const trace of p.trail) {
-        if (trace.strength > 0.015) wells.push([trace.x, trace.y, 10 * trace.strength, Math.max(54, H * 0.09)]);
-      }
     }
 
     const count = Math.max(58, Math.round(W / 11.5));
@@ -202,14 +193,7 @@
     const ease = 1 - Math.pow(0.001, dt);
     p.x += (p.tx - p.x) * Math.min(1, ease * 1.5);
     p.y += (p.ty - p.y) * Math.min(1, ease * 1.5);
-    // Arrive quickly, but let the deformation linger and dissolve slowly like a wake.
-    const response = p.targetStrength > p.strength ? 4.2 : 0.9;
-    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * response);
-    for (let index = p.trail.length - 1; index >= 0; index--) {
-      const trace = p.trail[index];
-      trace.strength += (0 - trace.strength) * Math.min(1, dt * 0.78);
-      if (trace.strength < 0.015) p.trail.splice(index, 1);
-    }
+    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * 4.2);
     if (p.targetStrength === 0 && p.strength < 0.004) {
       p.strength = 0;
       p.active = false;
@@ -244,15 +228,6 @@
     // The swelling follows the pointer across the WHOLE width, including the text side.
     p.tx = clamp(x, 4, Math.max(4, rect.width - 4));
     p.ty = clamp(y, 4, Math.max(4, rect.height - 4));
-    if (p.lastTrailX === null) {
-      p.lastTrailX = p.tx;
-      p.lastTrailY = p.ty;
-    } else if (Math.hypot(p.tx - p.lastTrailX, p.ty - p.lastTrailY) >= 24) {
-      p.trail.push({ x: p.tx, y: p.ty, strength: 1 });
-      if (p.trail.length > 4) p.trail.shift();
-      p.lastTrailX = p.tx;
-      p.lastTrailY = p.ty;
-    }
     if (!p.active) {
       p.x = p.tx;
       p.y = p.ty;
@@ -263,10 +238,7 @@
   }
 
   function releasePointer() {
-    const p = state.pointer;
-    p.targetStrength = 0;
-    p.lastTrailX = null;
-    p.lastTrailY = null;
+    state.pointer.targetStrength = 0;
   }
 
   hero.addEventListener('pointermove', setPointer, { passive: true });
@@ -303,9 +275,6 @@
         p.targetStrength = 0;
         p.strength = 0;
         p.active = false;
-        p.trail = [];
-        p.lastTrailX = null;
-        p.lastTrailY = null;
         state.time = 0;
         render();
       } else {
