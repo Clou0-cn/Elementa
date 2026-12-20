@@ -111,8 +111,8 @@
     ];
     const p = state.pointer;
     if (p.strength > 0.015) {
-      // The v1 lens, gently reduced again so nearby lines bend without pinching.
-      wells.push([p.x, p.y, 100 * p.strength, Math.max(68, H * 0.12)]);
+      // A restrained local ripple: enough to answer the pointer without pinching nearby lines.
+      wells.push([p.x, p.y, 68 * p.strength, Math.max(60, H * 0.10)]);
     }
 
     const count = Math.max(58, Math.round(W / 11.5));
@@ -151,12 +151,12 @@
       ctx.stroke();
     }
 
-    // The original cool breath of light around the focal point.
+    // A smaller, quieter breath of cool light around the focal point.
     if (p.strength > 0.02) {
       const px = p.x, py = p.y;
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.29);
-      glow.addColorStop(0, `rgba(85, 167, 255, ${0.14 * p.strength})`);
-      glow.addColorStop(0.45, `rgba(129, 195, 255, ${0.075 * p.strength})`);
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.24);
+      glow.addColorStop(0, `rgba(85, 167, 255, ${0.11 * p.strength})`);
+      glow.addColorStop(0.45, `rgba(129, 195, 255, ${0.058 * p.strength})`);
       glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = glow;
