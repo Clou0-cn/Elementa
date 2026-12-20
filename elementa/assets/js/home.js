@@ -1,15 +1,14 @@
 /* ELEMENTA · homepage interactions
    - builds the real-element ticker
    - draws the lightweight 2D electron-cloud field
-   - a small liquid-glass "spherize" lens around the pointer: the same field lines
-     swell outward inside a small circle (no opaque object, no WebGL)
+   - the original pointer lens: the whole line field swells around the cursor
+     (kept exactly as v1, minus the element readout; now active across the full width)
    - reveals the page when the loader hands over
    No dependencies. Works from file:// and any static host. */
 (() => {
   'use strict';
 
   const data = window.ELEMENTA || {};
-  const TAU = Math.PI * 2;
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
   // ── Ticker ──────────────────────────────────────────────────────────────
@@ -42,7 +41,7 @@
     if (event.key === 'Escape' && toast) toast.classList.remove('is-visible');
   });
 
-  // ── Electron field + spherical swelling ─────────────────────────────────
+  // ── Electron field + pointer lens (original v1 deformation) ─────────────
   const hero = document.querySelector('.hero');
   const canvas = document.getElementById('field');
   if (!hero || !canvas) return;
@@ -67,12 +66,6 @@
 
   function shouldRun() {
     return state.revealed && state.visible && !document.hidden && !reducedMotion;
-  }
-
-  /* Radius of the swelling. It is intentionally modest: at 1600px it is about
-     70px (a 140px disk), instead of the broad pond-sized warp of version one. */
-  function lensRadius() {
-    return Math.max(42, Math.min(state.w * 0.044, 72));
   }
 
   function layout() {
@@ -125,10 +118,9 @@
       [W * (0.625 + 0.025 * Math.sin(t * 0.09 + 1.3)), H * (0.17 + 0.03 * Math.cos(t * 0.12)), 26, H * 0.155],
     ];
     const p = state.pointer;
-    const swell = p.active ? Math.min(1, p.strength) : 0;
-    const R = lensRadius();
-    const R2 = R * R;
-    const K = 0.60 * swell;
+    if (p.strength > 0.015) {
+      wells.push([p.x, p.y, 150 * p.strength, Math.max(82, H * 0.155)]);
+    }
 
     const count = Math.max(58, Math.round(W / 11.5));
     const step = Math.max(4.2, H / 96);
@@ -159,64 +151,23 @@
         dx += (normalized - 0.5) * 13 * Math.sin(yn * 3.3 - 0.4 + t * 0.1);
         for (const [cx, cy, amp, sigma] of wells) dx += well(baseX, y, cx, cy, amp, sigma);
 
-        let x = baseX + dx;
-        let py = y;
-
-        // The ONLY pointer effect: a small transparent convex bulge.
-        // Inside its circle points move radially outward (strongest at the
-        // centre, fading smoothly to zero at the rim), so vertical strokes bow
-        // into rounded shoulders instead of a wide, flat dent.
-        if (K > 0.002) {
-          const ox = x - p.x, oy = y - p.y;
-          const rr = ox * ox + oy * oy;
-          if (rr < R2) {
-            const f = 1 + K * Math.pow(1 - rr / R2, 2);
-            x = p.x + ox * f;
-            py = p.y + oy * f;
-          }
-        }
-
-        if (y === -10) ctx.moveTo(x, py);
-        else ctx.lineTo(x, py);
+        const x = baseX + dx;
+        if (y === -10) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    if (swell > 0.02) {
-      // Directional, translucent lighting: it reads as a sphere without
-      // covering the lines or introducing a separate object.
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, R, 0, TAU);
-      ctx.clip();
-
-      const light = ctx.createRadialGradient(p.x - R * 0.31, p.y - R * 0.35, 0, p.x - R * 0.08, p.y - R * 0.08, R * 1.08);
-      light.addColorStop(0, `rgba(255, 255, 255, ${0.70 * swell})`);
-      light.addColorStop(0.28, `rgba(229, 245, 255, ${0.36 * swell})`);
-      light.addColorStop(0.62, `rgba(164, 214, 255, ${0.08 * swell})`);
-      light.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = light;
-      ctx.fillRect(p.x - R, p.y - R, R * 2, R * 2);
-
-      const shade = ctx.createLinearGradient(p.x - R, p.y - R, p.x + R, p.y + R);
-      shade.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      shade.addColorStop(0.50, 'rgba(255, 255, 255, 0)');
-      shade.addColorStop(0.82, `rgba(17, 94, 222, ${0.080 * swell})`);
-      shade.addColorStop(1, `rgba(12, 80, 202, ${0.19 * swell})`);
-      ctx.fillStyle = shade;
-      ctx.fillRect(p.x - R, p.y - R, R * 2, R * 2);
-      ctx.restore();
-
-      const rim = ctx.createLinearGradient(p.x - R, p.y - R, p.x + R, p.y + R);
-      rim.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      rim.addColorStop(0.30, `rgba(255, 255, 255, ${0.42 * swell})`);
-      rim.addColorStop(0.64, `rgba(104, 182, 255, ${0.11 * swell})`);
-      rim.addColorStop(1, `rgba(20, 100, 236, ${0.34 * swell})`);
-      ctx.strokeStyle = rim;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, R - 0.5, 0, TAU);
-      ctx.stroke();
+    // The original cool breath of light around the focal point.
+    if (p.strength > 0.02) {
+      const px = p.x, py = p.y;
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.33);
+      glow.addColorStop(0, `rgba(85, 167, 255, ${0.14 * p.strength})`);
+      glow.addColorStop(0.45, `rgba(129, 195, 255, ${0.075 * p.strength})`);
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
     }
 
     // Feather the top and bottom edges into the paper; the left fade lives in CSS.
