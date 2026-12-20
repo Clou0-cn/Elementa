@@ -191,9 +191,12 @@
 
     const p = state.pointer;
     const ease = 1 - Math.pow(0.001, dt);
-    p.x += (p.tx - p.x) * Math.min(1, ease * 1.5);
-    p.y += (p.ty - p.y) * Math.min(1, ease * 1.5);
-    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * 4.2);
+    // A softer follow (about 57% of the old speed) lets the same single ripple trail like a wake.
+    p.x += (p.tx - p.x) * Math.min(1, ease * 0.85);
+    p.y += (p.ty - p.y) * Math.min(1, ease * 0.85);
+    // Enter eagerly; on leave, hold the deformation longer and let it dissolve gradually.
+    const response = p.targetStrength > p.strength ? 4.2 : 0.6;
+    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * response);
     if (p.targetStrength === 0 && p.strength < 0.004) {
       p.strength = 0;
       p.active = false;
