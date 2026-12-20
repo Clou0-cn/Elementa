@@ -111,8 +111,8 @@
     ];
     const p = state.pointer;
     if (p.strength > 0.015) {
-      // The original v1 lens, dialled down by roughly 15% (radius and strength).
-      wells.push([p.x, p.y, 126 * p.strength, Math.max(72, H * 0.132)]);
+      // The v1 lens, gently reduced again so nearby lines bend without pinching.
+      wells.push([p.x, p.y, 100 * p.strength, Math.max(68, H * 0.12)]);
     }
 
     const count = Math.max(58, Math.round(W / 11.5));
