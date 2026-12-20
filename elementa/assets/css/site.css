@@ -44,7 +44,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  min-width: 320px;
+  min-width: 300px;
   background: var(--paper);
   scroll-behavior: smooth;
 }
