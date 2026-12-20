@@ -60,10 +60,7 @@
     lastTick: 0,
     visible: true,
     revealed: false,
-    pointer: {
-      x: 0, y: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, active: false,
-      trail: [], trailClock: 0, lastTrailX: null, lastTrailY: null, engaged: false,
-    },
+    pointer: { x: 0, y: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, active: false },
   };
 
   function shouldRun() {
@@ -75,11 +72,6 @@
     const fieldRect = canvas.parentElement.getBoundingClientRect();
     state.w = Math.round(rect.width);
     state.h = Math.round(fieldRect.height);
-    state.pointer.trail = [];
-    state.pointer.trailClock = 0;
-    state.pointer.lastTrailX = null;
-    state.pointer.lastTrailY = null;
-    state.pointer.engaged = false;
     state.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.max(1, Math.round(state.w * state.dpr));
     canvas.height = Math.max(1, Math.round(state.h * state.dpr));
@@ -125,8 +117,6 @@
 
     const count = Math.max(58, Math.round(W / 11.5));
     const step = Math.max(4.2, H / 96);
-    const trailSigma = Math.max(50, H * 0.065);
-    const trailReach = trailSigma * 2.65;
     const softBlue = 'rgba(32, 108, 255,';
     const deepBlue = 'rgba(14, 66, 198,';
 
@@ -144,12 +134,6 @@
       ctx.strokeStyle = (major || secondary ? deepBlue : softBlue) + alpha.toFixed(3) + ')';
       ctx.lineWidth = major ? 1.35 : secondary ? 1.03 : 0.84;
 
-      // Only lines near the swept path evaluate its weak, short-lived residual wells.
-      const nearbyTrail = [];
-      for (const trace of p.trail) {
-        if (trace.strength > 0.02 && Math.abs(baseX - trace.x) <= trailReach) nearbyTrail.push(trace);
-      }
-
       ctx.beginPath();
       for (let y = -10; y <= H + 10; y += step) {
         const yn = Math.max(0, Math.min(1, y / H));
@@ -159,11 +143,6 @@
                + 3.3 * Math.sin(yn * 20.4 + i * 0.39 - t * 0.28);
         dx += (normalized - 0.5) * 13 * Math.sin(yn * 3.3 - 0.4 + t * 0.1);
         for (const [cx, cy, amp, sigma] of wells) dx += well(baseX, y, cx, cy, amp, sigma);
-        for (const trace of nearbyTrail) {
-          if (Math.abs(y - trace.y) <= trailReach) {
-            dx += well(baseX, y, trace.x, trace.y, 3.0 * trace.strength, trailSigma);
-          }
-        }
 
         const x = baseX + dx;
         if (y === -10) ctx.moveTo(x, y);
@@ -214,31 +193,7 @@
     const ease = 1 - Math.pow(0.001, dt);
     p.x += (p.tx - p.x) * Math.min(1, ease * 1.5);
     p.y += (p.ty - p.y) * Math.min(1, ease * 1.5);
-    const engaged = p.targetStrength > 0.5 && p.engaged;
-    const response = p.targetStrength > p.strength ? 4.2 : 0.6;
-    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * response);
-
-    // Residual wells live behind the cursor along the path it actually swept.
-    // While moving they thin out quickly; once the pointer leaves they fade slowly.
-    if (p.trail.length) {
-      const trailDecay = Math.exp(-(engaged ? 1.25 : 0.5) * dt);
-      for (let index = p.trail.length - 1; index >= 0; index--) {
-        p.trail[index].strength *= trailDecay;
-        if (p.trail[index].strength < 0.018) p.trail.splice(index, 1);
-      }
-    }
-    if (engaged && p.lastTrailX !== null) {
-      p.trailClock += dt;
-      if (p.trailClock >= 0.04) {
-        if (Math.hypot(p.x - p.lastTrailX, p.y - p.lastTrailY) >= 3) {
-          p.trail.push({ x: p.x, y: p.y, strength: 1 });
-          if (p.trail.length > 18) p.trail.shift();
-          p.lastTrailX = p.x;
-          p.lastTrailY = p.y;
-        }
-        p.trailClock = 0;
-      }
-    }
+    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * 4.2);
     if (p.targetStrength === 0 && p.strength < 0.004) {
       p.strength = 0;
       p.active = false;
@@ -268,10 +223,6 @@
 
     if (x < -24 || x > rect.width + 24 || y < -24 || y > rect.height + 24) {
       p.targetStrength = 0;
-      p.engaged = false;
-      p.lastTrailX = null;
-      p.lastTrailY = null;
-      p.trailClock = 0;
       return;
     }
     // The swelling follows the pointer across the WHOLE width, including the text side.
@@ -283,24 +234,11 @@
       p.strength = 0;
       p.active = true;
     }
-    if (!p.engaged) {
-      p.engaged = true;
-      p.x = p.tx;
-      p.y = p.ty;
-      p.lastTrailX = p.x;
-      p.lastTrailY = p.y;
-      p.trailClock = 0;
-    }
     p.targetStrength = 1;
   }
 
   function releasePointer() {
-    const p = state.pointer;
-    p.targetStrength = 0;
-    p.engaged = false;
-    p.lastTrailX = null;
-    p.lastTrailY = null;
-    p.trailClock = 0;
+    state.pointer.targetStrength = 0;
   }
 
   hero.addEventListener('pointermove', setPointer, { passive: true });
@@ -337,11 +275,6 @@
         p.targetStrength = 0;
         p.strength = 0;
         p.active = false;
-        p.engaged = false;
-        p.trail = [];
-        p.lastTrailX = null;
-        p.lastTrailY = null;
-        p.trailClock = 0;
         state.time = 0;
         render();
       } else {
