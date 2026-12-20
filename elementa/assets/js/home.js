@@ -125,7 +125,7 @@
 
     const count = Math.max(58, Math.round(W / 11.5));
     const step = Math.max(4.2, H / 96);
-    const trailSigma = Math.max(54, H * 0.07);
+    const trailSigma = Math.max(50, H * 0.065);
     const trailReach = trailSigma * 2.65;
     const softBlue = 'rgba(32, 108, 255,';
     const deepBlue = 'rgba(14, 66, 198,';
@@ -161,7 +161,7 @@
         for (const [cx, cy, amp, sigma] of wells) dx += well(baseX, y, cx, cy, amp, sigma);
         for (const trace of nearbyTrail) {
           if (Math.abs(y - trace.y) <= trailReach) {
-            dx += well(baseX, y, trace.x, trace.y, 8.0 * trace.strength, trailSigma);
+            dx += well(baseX, y, trace.x, trace.y, 3.0 * trace.strength, trailSigma);
           }
         }
 
@@ -221,7 +221,7 @@
     // Residual wells live behind the cursor along the path it actually swept.
     // While moving they thin out quickly; once the pointer leaves they fade slowly.
     if (p.trail.length) {
-      const trailDecay = Math.exp(-(engaged ? 1.9 : 0.45) * dt);
+      const trailDecay = Math.exp(-(engaged ? 1.25 : 0.5) * dt);
       for (let index = p.trail.length - 1; index >= 0; index--) {
         p.trail[index].strength *= trailDecay;
         if (p.trail[index].strength < 0.018) p.trail.splice(index, 1);
@@ -229,10 +229,10 @@
     }
     if (engaged && p.lastTrailX !== null) {
       p.trailClock += dt;
-      if (p.trailClock >= 0.055) {
+      if (p.trailClock >= 0.04) {
         if (Math.hypot(p.x - p.lastTrailX, p.y - p.lastTrailY) >= 3) {
           p.trail.push({ x: p.x, y: p.y, strength: 1 });
-          if (p.trail.length > 14) p.trail.shift();
+          if (p.trail.length > 18) p.trail.shift();
           p.lastTrailX = p.x;
           p.lastTrailY = p.y;
         }
