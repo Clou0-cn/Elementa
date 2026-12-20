@@ -89,6 +89,8 @@
 }
 
 .element-topline {
+  position: relative;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -194,6 +196,7 @@
 .hero-symbol {
   display: block;
   flex: none;
+  pointer-events: none;
   margin-left: -0.035em;
   padding-bottom: 0.035em;
   color: var(--ink);
@@ -203,7 +206,7 @@
   letter-spacing: -0.055em;
   line-height: 0.76;
 }
-.hero-names { padding-bottom: clamp(13px, 1.9vh, 23px); min-width: 0; }
+.hero-names { padding-bottom: clamp(13px, 1.9vh, 23px); min-width: 0; pointer-events: none; }
 .hero-names h1 {
   margin: 0;
   color: var(--ink);
