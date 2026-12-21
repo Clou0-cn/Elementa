@@ -40,6 +40,25 @@
     if (event.key === 'Escape' && toast) toast.classList.remove('is-visible');
   });
 
+  // ── About / attribution dialog ──────────────────────────────────────────
+  const aboutDialog = document.getElementById('aboutDialog');
+  const aboutTrigger = document.getElementById('aboutTrigger');
+  if (aboutDialog && aboutTrigger) {
+    aboutTrigger.addEventListener('click', () => {
+      if (typeof aboutDialog.showModal === 'function') aboutDialog.showModal();
+      else aboutDialog.setAttribute('open', '');
+    });
+    aboutDialog.querySelectorAll('[data-about-close]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (typeof aboutDialog.close === 'function') aboutDialog.close();
+        else aboutDialog.removeAttribute('open');
+      });
+    });
+    aboutDialog.addEventListener('click', (event) => {
+      if (event.target === aboutDialog && typeof aboutDialog.close === 'function') aboutDialog.close();
+    });
+  }
+
   // ── Electron-cloud contour field ────────────────────────────────────────
   const hero = document.querySelector('.hero');
   const canvas = document.getElementById('field');
