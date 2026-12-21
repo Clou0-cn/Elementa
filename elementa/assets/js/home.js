@@ -1,8 +1,7 @@
 /* ELEMENTA · homepage interactions
    - builds the real-element ticker
-   - draws the lightweight 2D electron-cloud field
-   - the original pointer lens: the whole line field swells around the cursor
-     (kept exactly as v1, minus the element readout; now active across the full width)
+   - draws a dense Perlin-flow contour field: vertical lines bent by a slowly
+     evolving noise field, with local spring momentum under a moving pointer
    - reveals the page when the loader hands over
    No dependencies. Works from file:// and any static host. */
 (() => {
@@ -41,7 +40,7 @@
     if (event.key === 'Escape' && toast) toast.classList.remove('is-visible');
   });
 
-  // ── Electron field + pointer lens (original v1 deformation) ─────────────
+  // ── Electron-cloud contour field ────────────────────────────────────────
   const hero = document.querySelector('.hero');
   const canvas = document.getElementById('field');
   if (!hero || !canvas) return;
@@ -50,6 +49,48 @@
 
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = motionQuery.matches;
+
+  // Small seeded 2D gradient-noise field. The permutation is shuffled once,
+  // so the page has a stable signature and every frame stays allocation-free.
+  function makeNoise(seed) {
+    const p = new Uint8Array(512);
+    const base = Array.from({ length: 256 }, (_, index) => index);
+    let value = seed >>> 0;
+    for (let i = 255; i > 0; i--) {
+      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+      const j = value % (i + 1);
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    for (let i = 0; i < 512; i++) p[i] = base[i & 255];
+
+    const grads = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const mix = (a, b, t) => a + (b - a) * t;
+    const dot = (hash, x, y) => {
+      const gradient = grads[hash & 7];
+      return gradient[0] * x + gradient[1] * y;
+    };
+
+    return function noise2(x, y) {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const xf = x - xi;
+      const yf = y - yi;
+      const X = xi & 255;
+      const Y = yi & 255;
+      const u = fade(xf);
+      const v = fade(yf);
+      const aa = p[p[X] + Y];
+      const ab = p[p[X] + Y + 1];
+      const ba = p[p[X + 1] + Y];
+      const bb = p[p[X + 1] + Y + 1];
+      return mix(
+        mix(dot(aa, xf, yf), dot(ba, xf - 1, yf), u),
+        mix(dot(ab, xf, yf - 1), dot(bb, xf - 1, yf - 1), u),
+        v
+      );
+    };
+  }
 
   const state = {
     w: 0,
@@ -60,11 +101,45 @@
     lastTick: 0,
     visible: true,
     revealed: false,
-    pointer: { x: 0, y: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, active: false },
+    noise: makeNoise(0x45c1a7),
+    lines: [],
+    lineGap: 10,
+    pointGap: 30,
+    ampX: 32,
+    ampY: 16,
+    pointerReach: 175,
+    limit: 100,
+    pointer: { x: 0, y: 0, sx: 0, sy: 0, lx: 0, ly: 0, v: 0, vs: 0, a: 0, set: false },
   };
 
   function shouldRun() {
     return state.revealed && state.visible && !document.hidden && !reducedMotion;
+  }
+
+  function buildLines() {
+    const { w, h } = state;
+    const { lineGap, pointGap } = state;
+    const columns = Math.ceil((w + 200) / lineGap);
+    const rows = Math.ceil((h + 40) / pointGap);
+    const startX = (w - lineGap * columns) / 2;
+    const startY = (h - pointGap * rows) / 2;
+    state.lines = [];
+    for (let column = 0; column < columns; column++) {
+      const points = [];
+      const x = startX + column * lineGap;
+      for (let row = 0; row <= rows; row++) {
+        points.push({ x, y: startY + row * pointGap, ox: 0, oy: 0, vx: 0, vy: 0 });
+      }
+      state.lines.push(points);
+    }
+  }
+
+  function restField() {
+    for (const points of state.lines) {
+      for (const point of points) {
+        point.ox = point.oy = point.vx = point.vy = 0;
+      }
+    }
   }
 
   function layout() {
@@ -76,99 +151,60 @@
     canvas.width = Math.max(1, Math.round(state.w * state.dpr));
     canvas.height = Math.max(1, Math.round(state.h * state.dpr));
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-
-    // A gentle focal point keeps the field alive before the first pointer movement.
-    if (!reducedMotion && state.w > 760 && !state.pointer.active) {
-      const p = state.pointer;
-      p.x = p.tx = state.w * 0.70;
-      p.y = p.ty = state.h * 0.46;
-      p.targetStrength = 1;
-      p.strength = 1;
-      p.active = true;
-    }
+    // The phone canvas is only ~226 px tall. Finer, proportionally smaller
+    // offsets keep the same contour language there instead of coarse zigzags.
+    const compact = state.w <= 760;
+    state.lineGap = compact ? 9 : 10;
+    state.pointGap = compact ? 24 : 30;
+    state.ampX = compact ? clamp(state.w * 0.04, 16, 24) : 32;
+    state.ampY = state.ampX * 0.5;
+    state.pointerReach = compact ? clamp(state.w * 0.25, 90, 150) : 175;
+    state.limit = compact ? 72 : 100;
+    buildLines();
     render();
   }
 
-  // Radial displacement: lines gather into soft folds around the ambient wells.
-  function well(x, y, cx, cy, amplitude, sigma) {
-    const dx = x - cx;
-    const dy = y - cy;
-    const r = Math.hypot(dx, dy) || 0.0001;
-    const q = r / sigma;
-    return (dx / r) * amplitude * q * Math.exp(0.5 - q * q * 0.72);
+  // Each sample follows a slowly drifting angle from 2D gradient noise. The
+  // lateral reach is wider than the vertical reach, so neighbouring strands
+  // fold, bunch and open like contour lines on a moving surface.
+  function waveAt(point, time) {
+    const angle = state.noise(
+      (point.x + time * 26) * 0.002,
+      (point.y + time * 14) * 0.0015
+    ) * 12;
+    return { x: Math.cos(angle) * state.ampX, y: Math.sin(angle) * state.ampY };
   }
 
-  function drawField(t) {
-    const W = state.w, H = state.h;
+  function drawField(time) {
+    const W = state.w;
+    const H = state.h;
     ctx.clearRect(0, 0, W, H);
     if (!W || !H) return;
 
-    // Ambient breathing: three slow, broad wells move almost imperceptibly.
-    const wells = [
-      [W * (0.492 + 0.018 * Math.sin(t * 0.17)), H * (0.42 + 0.055 * Math.cos(t * 0.13)), -62, H * 0.185],
-      [W * (0.855 + 0.014 * Math.cos(t * 0.11)), H * (0.58 + 0.045 * Math.sin(t * 0.16)), 70, H * 0.22],
-      [W * (0.625 + 0.025 * Math.sin(t * 0.09 + 1.3)), H * (0.17 + 0.03 * Math.cos(t * 0.12)), 26, H * 0.155],
-    ];
-    const p = state.pointer;
-    if (p.strength > 0.015) {
-      // A restrained local ripple: enough to answer the pointer without pinching nearby lines.
-      wells.push([p.x, p.y, 68 * p.strength, Math.max(60, H * 0.10)]);
-    }
-
-    const count = Math.max(58, Math.round(W / 11.5));
-    const step = Math.max(4.2, H / 96);
-    const softBlue = 'rgba(32, 108, 255,';
-    const deepBlue = 'rgba(14, 66, 198,';
-
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    ctx.lineWidth = 0.95;
+    ctx.strokeStyle = 'rgba(17, 75, 190, 0.56)';
 
-    for (let i = 0; i < count; i++) {
-      const baseX = (i + 0.5) / count * W;
-      const normalized = i / (count - 1);
-
-      // Gossamer lines + a few "carbon" lines that carry the drawing's ridges.
-      const major = i % 9 === 4;
-      const secondary = i % 3 === 0;
-      const alpha = major ? 0.82 : secondary ? 0.55 : 0.36;
-      ctx.strokeStyle = (major || secondary ? deepBlue : softBlue) + alpha.toFixed(3) + ')';
-      ctx.lineWidth = major ? 1.35 : secondary ? 1.03 : 0.84;
-
+    for (const points of state.lines) {
       ctx.beginPath();
-      for (let y = -10; y <= H + 10; y += step) {
-        const yn = Math.max(0, Math.min(1, y / H));
-        let dx = 11.5 * Math.sin(yn * 5.3 + i * 0.068 + t * 0.32)
-               + 5.2 * Math.sin(yn * 11.2 - i * 0.108 - t * 0.45)
-               + 10.5 * Math.sin(yn * 2.42 + i * 0.041 + t * 0.21 + 0.7)
-               + 3.3 * Math.sin(yn * 20.4 + i * 0.39 - t * 0.28);
-        dx += (normalized - 0.5) * 13 * Math.sin(yn * 3.3 - 0.4 + t * 0.1);
-        for (const [cx, cy, amp, sigma] of wells) dx += well(baseX, y, cx, cy, amp, sigma);
-
-        const x = baseX + dx;
-        if (y === -10) ctx.moveTo(x, y);
+      for (let index = 0; index < points.length; index++) {
+        const point = points[index];
+        const wave = waveAt(point, time);
+        const x = point.x + wave.x + point.ox;
+        const y = point.y + wave.y + point.oy;
+        if (index === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    // A smaller, quieter breath of cool light around the focal point.
-    if (p.strength > 0.02) {
-      const px = p.x, py = p.y;
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, H * 0.24);
-      glow.addColorStop(0, `rgba(85, 167, 255, ${0.11 * p.strength})`);
-      glow.addColorStop(0.45, `rgba(129, 195, 255, ${0.058 * p.strength})`);
-      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-    }
-
-    // Feather the top and bottom edges into the paper; the left fade lives in CSS.
+    // Feather the top and bottom into the paper; the left fade lives in CSS.
     ctx.globalCompositeOperation = 'destination-in';
     const fade = ctx.createLinearGradient(0, 0, 0, H);
-    fade.addColorStop(0, 'rgba(0,0,0,0.30)');
-    fade.addColorStop(0.13, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.72, 'rgba(0,0,0,1)');
+    fade.addColorStop(0, 'rgba(0,0,0,0.38)');
+    fade.addColorStop(0.10, 'rgba(0,0,0,1)');
+    fade.addColorStop(0.74, 'rgba(0,0,0,1)');
     fade.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, W, H);
@@ -177,6 +213,63 @@
 
   function render() {
     drawField(state.time);
+  }
+
+  // Move one spring-integrated frame. Pointer speed sets the impulse; each
+  // sample point absorbs it as local momentum, springs back to rest, and never
+  // keeps a trail after the energy has damped out.
+  function stepField(dt) {
+    const pointer = state.pointer;
+    const frames = clamp(dt * 60, 0.25, 2.5);
+    const follow = 1 - Math.pow(0.90, frames);
+    if (pointer.set) {
+      pointer.sx += (pointer.x - pointer.sx) * follow;
+      pointer.sy += (pointer.y - pointer.sy) * follow;
+      const dx = pointer.x - pointer.lx;
+      const dy = pointer.y - pointer.ly;
+      pointer.v = Math.hypot(dx, dy);
+      pointer.vs += (pointer.v - pointer.vs) * follow;
+      pointer.vs = Math.min(100, pointer.vs);
+      pointer.lx = pointer.x;
+      pointer.ly = pointer.y;
+      pointer.a = Math.atan2(dy, dx);
+    } else {
+      pointer.v = 0;
+      pointer.vs += (0 - pointer.vs) * follow;
+    }
+
+    const push = pointer.set && pointer.vs > 0.03
+      ? state.pointerReach * pointer.vs * 0.00065 * frames
+      : 0;
+    const ux = Math.cos(pointer.a);
+    const uy = Math.sin(pointer.a);
+
+    if (push) {
+      for (const points of state.lines) {
+        for (const point of points) {
+          const dx = point.x - pointer.sx;
+          const dy = point.y - pointer.sy;
+          const distance = Math.hypot(dx, dy);
+          if (distance >= state.pointerReach) continue;
+          const falloff = 1 - distance / state.pointerReach;
+          const force = Math.cos(distance * 0.001) * falloff * push;
+          point.vx += ux * force;
+          point.vy += uy * force;
+        }
+      }
+    }
+
+    const damping = Math.pow(0.925, frames);
+    for (const points of state.lines) {
+      for (const point of points) {
+        point.vx += -point.ox * 0.005 * frames;
+        point.vy += -point.oy * 0.005 * frames;
+        point.vx *= damping;
+        point.vy *= damping;
+        point.ox = clamp(point.ox + point.vx * 2 * frames, -state.limit, state.limit);
+        point.oy = clamp(point.oy + point.vy * 2 * frames, -state.limit, state.limit);
+      }
+    }
   }
 
   function tick(now) {
@@ -189,16 +282,7 @@
     state.lastTick = now;
     state.time += dt;
 
-    const p = state.pointer;
-    const ease = 1 - Math.pow(0.001, dt);
-    p.x += (p.tx - p.x) * Math.min(1, ease * 1.5);
-    p.y += (p.ty - p.y) * Math.min(1, ease * 1.5);
-    p.strength += (p.targetStrength - p.strength) * Math.min(1, dt * 4.2);
-    if (p.targetStrength === 0 && p.strength < 0.004) {
-      p.strength = 0;
-      p.active = false;
-    }
-
+    stepField(dt);
     render();
     state.raf = requestAnimationFrame(tick);
   }
@@ -219,26 +303,21 @@
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const p = state.pointer;
-
-    if (x < -24 || x > rect.width + 24 || y < -24 || y > rect.height + 24) {
-      p.targetStrength = 0;
-      return;
+    const pointer = state.pointer;
+    if (!pointer.set) {
+      pointer.sx = pointer.lx = pointer.x = x;
+      pointer.sy = pointer.ly = pointer.y = y;
+      pointer.v = pointer.vs = 0;
+      pointer.set = true;
+      pointer.a = 0;
+    } else {
+      pointer.x = x;
+      pointer.y = y;
     }
-    // The swelling follows the pointer across the WHOLE width, including the text side.
-    p.tx = clamp(x, 4, Math.max(4, rect.width - 4));
-    p.ty = clamp(y, 4, Math.max(4, rect.height - 4));
-    if (!p.active) {
-      p.x = p.tx;
-      p.y = p.ty;
-      p.strength = 0;
-      p.active = true;
-    }
-    p.targetStrength = 1;
   }
 
   function releasePointer() {
-    state.pointer.targetStrength = 0;
+    state.pointer.set = false;
   }
 
   hero.addEventListener('pointermove', setPointer, { passive: true });
@@ -271,10 +350,9 @@
       if (reducedMotion) {
         cancelAnimationFrame(state.raf);
         state.raf = 0;
-        const p = state.pointer;
-        p.targetStrength = 0;
-        p.strength = 0;
-        p.active = false;
+        state.pointer.set = false;
+        state.pointer.vs = 0;
+        restField();
         state.time = 0;
         render();
       } else {
