@@ -1,0 +1,248 @@
+/* ELEMENTA · periodic atlas — ink-on-porcelain finish
+   Ink on porcelain: one tabular grid, family accents reduced to a small swatch
+   and the glyph itself, solid cobalt only when a square is touched. */
+
+.atlas {
+  background:
+    radial-gradient(ellipse 48% 42% at 88% 3%, rgba(140, 203, 255, 0.13), transparent 70%),
+    radial-gradient(ellipse 40% 38% at 7% 82%, rgba(111, 183, 255, 0.06), transparent 72%),
+    var(--paper);
+}
+
+/* Quiet the editorial masthead a touch, keeping the hatched echo. */
+.periodic-main { padding-top: clamp(18px, 2.1vh, 26px); }
+.atlas-head { margin-bottom: clamp(8px, 1.2vh, 13px); }
+.atlas-title-wrap { font-size: clamp(50px, 4.05vw, 68px); }
+.atlas-echo { bottom: -0.44em; opacity: 0.62; }
+.atlas-lede { font-size: clamp(18px, 1.28vw, 21px); }
+.atlas-desc { max-width: 33rem; color: #4c6488; }
+
+/* Family palette: one controlled blue → indigo shift. Colour now lives in ink
+   and tiny stamps, not in ten competing card fills. */
+[data-family="alkali"]     { --fam-accent: #1453d8; --fam-ink: #1248bd; }
+[data-family="alkaline"]   { --fam-accent: #1976c9; --fam-ink: #1264ac; }
+[data-family="transition"] { --fam-accent: #4e67a8; --fam-ink: #425b98; }
+[data-family="post"]       { --fam-accent: #397f9f; --fam-ink: #2e708f; }
+[data-family="metalloid"]  { --fam-accent: #2b8795; --fam-ink: #247786; }
+[data-family="nonmetal"]   { --fam-accent: #187dc4; --fam-ink: #116cac; }
+[data-family="halogen"]    { --fam-accent: #3e70ce; --fam-ink: #315fc0; }
+[data-family="noble"]      { --fam-accent: #5647b6; --fam-ink: #473aa1; }
+[data-family="lanthanide"] { --fam-accent: #687ec1; --fam-ink: #5870af; }
+[data-family="actinide"]   { --fam-accent: #8a73b2; --fam-ink: #795fa3; }
+[data-family="all"]        { --fam-accent: #175cff; --fam-ink: #174fbb; }
+
+/* A ruled index instead of a pill tray. */
+.table-tools {
+  align-items: flex-end;
+  gap: 10px 24px;
+  padding: 0 0 0;
+  border-bottom: 1px solid rgba(20, 72, 160, 0.18);
+}
+.family-filters {
+  gap: clamp(12px, 1.75vw, 26px);
+  padding: 0;
+}
+.family-chip {
+  position: relative;
+  min-height: 42px;
+  padding: 0 0 7px;
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #64799a;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.055em;
+  transition: color 150ms ease;
+}
+.family-chip .chip-swatch {
+  width: 6px;
+  height: 6px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--fam-accent);
+  box-shadow: none;
+}
+.family-chip:hover {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  transform: none;
+}
+.family-chip[aria-pressed="true"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+.family-chip[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--fam-accent);
+}
+.family-chip[aria-pressed="true"] .chip-swatch { box-shadow: none; }
+
+.search-box {
+  width: clamp(226px, 18vw, 286px);
+  height: 38px;
+  margin-bottom: 1px;
+  padding: 0 0 0 1px;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.search-box:focus-within {
+  border: 0;
+  background: transparent;
+  box-shadow: 0 2px 0 -1px rgba(23, 92, 255, 0.55);
+}
+.search-icon { width: 15px; height: 15px; stroke-width: 1.55; opacity: 0.82; }
+.search-box input { font-size: 12px; letter-spacing: 0.035em; }
+.search-box input::placeholder { color: #6d82a1; }
+.search-clear { width: 32px; height: 32px; border-radius: 2px; background: transparent; }
+.search-clear:hover { background: var(--cobalt); color: #fff; }
+
+.result-row { margin: 7px 0 5px; }
+.result-status, .table-hint {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.result-status { color: var(--ink-2); }
+.table-hint { color: #7185a3; opacity: 0.8; }
+
+/* The lattice: porcelain chips, a fine drawn edge, and colour in the ink. */
+.periodic-sheet { --tile-gap: clamp(3px, 0.36vw, 6px); }
+.group-numbers { margin-bottom: 4px; }
+.group-numbers span {
+  color: #6b7f9d;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  opacity: 0.78;
+}
+
+.element-tile {
+  aspect-ratio: 1 / 0.85;
+  padding-top: 7px;
+  border: 1px solid color-mix(in srgb, var(--fam-accent) 33%, transparent);
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--fam-accent) 5%, #fbfdff);
+  background-image: none;
+  color: var(--fam-ink);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, opacity 220ms ease;
+}
+.element-tile:hover,
+.element-tile:focus-visible {
+  z-index: 4;
+  transform: none;
+  border-color: var(--cobalt);
+  background-color: var(--cobalt);
+  color: #fff;
+  box-shadow: none;
+}
+.element-tile:hover .tile-number,
+.element-tile:hover .tile-name,
+.element-tile:focus-visible .tile-number,
+.element-tile:focus-visible .tile-name { color: rgba(255, 255, 255, 0.92); }
+.element-tile:hover .tile-mass,
+.element-tile:focus-visible .tile-mass { color: rgba(255, 255, 255, 0.72); opacity: 1; }
+
+.tile-number {
+  top: 6px;
+  left: 7px;
+  color: var(--fam-ink);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  opacity: 0.72;
+}
+.tile-mass {
+  top: 6px;
+  right: 6px;
+  color: var(--fam-ink);
+  font-size: 6.5px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.tile-symbol {
+  font-size: clamp(23px, 1.86vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.tile-name {
+  margin-top: 3px;
+  color: #405978;
+  font-size: clamp(9.5px, 0.70vw, 11.5px);
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-indent: 0.11em;
+  opacity: 1;
+}
+
+.tile-placeholder {
+  aspect-ratio: 1 / 0.85;
+  border: 1px dashed rgba(23, 92, 255, 0.26);
+  border-radius: 3px;
+  color: #607594;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.periodic-grid.has-filter .element-tile:not(.is-match),
+.periodic-grid.has-filter .tile-placeholder { opacity: 0.12; filter: saturate(0.5); }
+.periodic-grid.has-query .element-tile.is-match {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: #fff;
+}
+.periodic-grid.has-query .element-tile.is-match .tile-name,
+.periodic-grid.has-query .element-tile.is-match .tile-number { color: rgba(255,255,255,0.92); }
+.periodic-grid.has-query .element-tile.is-match:hover { transform: none; }
+
+.table-footnote {
+  border-top: 1px solid rgba(20, 72, 160, 0.10);
+  padding-top: 6px;
+  color: #6d819f;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+}
+
+/* Keep the short-desktop fit while allowing the new glyph scale. */
+@media (min-width: 1181px) and (max-height: 980px) {
+  .periodic-main { padding-top: 13px; }
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.825; }
+  .tile-symbol { font-size: clamp(22px, 1.75vw, 28px); }
+  .tile-name { margin-top: 2px; font-size: clamp(9.5px, 0.69vw, 11px); }
+}
+@media (min-width: 1340px) and (max-height: 880px) {
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.80; }
+  .tile-symbol { font-size: clamp(21px, 1.68vw, 27px); }
+  .tile-name { font-size: clamp(9px, 0.66vw, 10.5px); }
+}
+@media (max-width: 1180px) {
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.98; }
+  .element-tile { padding-top: 9px; }
+  .tile-symbol { font-size: 25px; }
+  .tile-name { margin-top: 3px; font-size: 11px; }
+  .tile-number { top: 7px; left: 7px; }
+  .tile-mass { display: none; }
+}

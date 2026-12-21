@@ -56,9 +56,10 @@
   $('neutronCount').textContent = String(el.neutrons);
   $('electronCount').textContent = String(el.z);
   $('configMain').innerHTML = superscriptConfig(el.config);
-  $('shellChips').innerHTML = el.shells.map((count, index) =>
-    `<span class="shell-chip"><i>${'KLMNOPQ'[index] || index + 1}</i><b>${count}</b></span>`
-  ).join('');
+  $('shellChips').innerHTML = el.shells.map((count, index) => {
+    const name = 'KLMNOPQ'[index] || index + 1;
+    return `<button class="shell-chip" type="button" data-shell="${index}" aria-pressed="false" aria-label="${name} 层，${count} 个电子"><i>${name}</i><b>${count}</b></button>`;
+  }).join('');
   $('stageZ').textContent = `Z = ${String(el.z).padStart(2, '0')}`;
 
   const stage = $('atomStage');
@@ -73,6 +74,25 @@
   const electronRadius = outerRadius * 0.020;
   const protonCount = el.z;
   const neutronCount = el.neutrons;
+  const shellChipNodes = Array.from(document.querySelectorAll('#shellChips .shell-chip'));
+  let selectedShell = -1;
+  let applyShellView = () => {};
+
+  function syncShellSelection() {
+    shellChipNodes.forEach((chip, index) => {
+      const active = index === selectedShell;
+      chip.setAttribute('aria-pressed', String(active));
+      chip.title = active ? '再次点击显示全部电子层' : `只突出显示 ${'KLMNOPQ'[index] || index + 1} 层`;
+    });
+    applyShellView();
+  }
+
+  shellChipNodes.forEach((chip, index) => {
+    chip.addEventListener('click', () => {
+      selectedShell = selectedShell === index ? -1 : index;
+      syncShellSelection();
+    });
+  });
 
   canvas.setAttribute('aria-label',
     `${el.nameZh}原子的三维电子层示意模型：${protonCount} 个质子、${neutronCount} 个中子、${el.z} 个电子，分布在 ${shells.length} 个电子层。拖动或使用方向键旋转，滚轮、加减键或双指缩放。`);
@@ -91,7 +111,7 @@
         const angle = (j / shells[index]) * Math.PI * 2 + index * 0.55;
         return `<circle cx="${(center + Math.cos(angle) * r).toFixed(1)}" cy="${(center + Math.sin(angle) * r).toFixed(1)}" r="4.4" fill="#175cff" stroke="#fff" stroke-width="1.4"/>`;
       }).join('');
-      return `<circle cx="${center}" cy="${center}" r="${r.toFixed(1)}" fill="none" stroke="#418ff5" stroke-opacity="${(0.42 - index * 0.025).toFixed(2)}" stroke-width="1.4"/>${electrons}`;
+      return `<g data-shell="${index}"><circle cx="${center}" cy="${center}" r="${r.toFixed(1)}" fill="none" stroke="#418ff5" stroke-opacity="${(0.42 - index * 0.025).toFixed(2)}" stroke-width="1.4"/>${electrons}</g>`;
     }).join('');
     const label = message || '当前设备未启用 WebGL，已显示二维电子层示意。';
     fallback.innerHTML =
@@ -101,6 +121,12 @@
       `<circle cx="${center}" cy="${center}" r="15" fill="url(#atomCore)"/>` +
       ringMarkup + '</svg>' +
       `<p>${label}</p>`;
+    applyShellView = () => {
+      fallback.querySelectorAll('[data-shell]').forEach((group, index) => {
+        group.style.opacity = selectedShell < 0 || selectedShell === index ? '1' : '0.14';
+      });
+    };
+    syncShellSelection();
   }
 
   if (!window.THREE) {
@@ -244,6 +270,7 @@
   const orbitMaterials = [];
   const orbitGeometries = [];
   const electrons = [];
+  const shellElectronNodes = [];
 
   shells.forEach((count, shellIndex) => {
     const radius = 1.25 + shellIndex * 0.53;
@@ -265,6 +292,8 @@
 
     const direction = shellIndex % 2 === 0 ? 1 : -1;
     const speed = direction * (0.62 / Math.sqrt(shellIndex + 1));
+    const shellMeshes = [];
+    shellElectronNodes.push(shellMeshes);
     for (let electronIndex = 0; electronIndex < count; electronIndex++) {
       const mesh = new THREE.Mesh(electronGeometry, electronMaterial);
       mesh.scale.setScalar(electronRadius);
@@ -272,8 +301,26 @@
       mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
       shellGroup.add(mesh);
       electrons.push({ mesh, radius, angle, speed });
+      shellMeshes.push(mesh);
     }
   });
+
+  const ringBaseOpacity = orbitMaterials.map((material) => material.opacity);
+  applyShellView = () => {
+    orbitMaterials.forEach((material, index) => {
+      material.opacity = selectedShell < 0
+        ? ringBaseOpacity[index]
+        : index === selectedShell ? 0.68 : 0.055;
+    });
+    shellElectronNodes.forEach((meshes, index) => {
+      const active = selectedShell < 0 || index === selectedShell;
+      meshes.forEach((mesh) => {
+        mesh.visible = active;
+        mesh.scale.setScalar(electronRadius * (index === selectedShell ? 1.28 : 1));
+      });
+    });
+  };
+  syncShellSelection();
 
   // ── Camera / responsive sizing ───────────────────────────────────────────
   let currentRotX = HOME_X;
