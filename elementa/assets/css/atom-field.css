@@ -72,6 +72,16 @@
 .config-label, .shells-label { font-family: var(--font-sans); letter-spacing: 0.105em; }
 .config-main { font-weight: 500; letter-spacing: 0.03em; }
 .shells-line { border-top-color: rgba(20, 72, 160, 0.12); }
+.shells-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  font-variant-numeric: tabular-nums;
+}
 .shell-chip {
   appearance: none;
   -webkit-appearance: none;
@@ -138,6 +148,58 @@
   font-size: 10.5px;
   letter-spacing: 0.085em;
 }
+
+/* The layer buttons sit in the specimen footer, where they read as part of
+   the model. The editorial column keeps only a quiet textual summary. */
+.stage-shells {
+  position: absolute;
+  left: 50%;
+  bottom: 112px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 11px;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.stage-shells-label {
+  color: #53698b;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.stage-shells .shell-chips {
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.stage-shells .shell-chip {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 11px;
+  gap: 6px;
+  border-color: color-mix(in srgb, var(--fam-accent, #175cff) 40%, transparent);
+  background: rgba(251, 253, 255, 0.82);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+.stage-shells .shell-chip i { font-size: 11px; letter-spacing: 0.06em; }
+.stage-shells .shell-chip b { font-size: 13px; font-weight: 600; }
+.stage-shells .shell-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.stage-shells .shell-chip[aria-pressed="true"] i,
+.stage-shells .shell-chip[aria-pressed="true"] b { color: #fff; }
+.atom-stage.is-fallback + .stage-shells { bottom: 34px; }
 .atom-controls {
   bottom: 16px;
   gap: 3px;
@@ -185,6 +247,17 @@
   .stage-head { top: 0; left: 0; right: 0; }
   .stage-hint { bottom: 76px; }
   .atom-controls { bottom: 12px; }
+  .stage-shells {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: 14px 0 0;
+    gap: 8px 12px;
+    pointer-events: auto;
+    transform: none;
+  }
+  .stage-shells .shell-chips { pointer-events: auto; }
+  .stage-shells .shell-chip { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

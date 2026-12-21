@@ -56,6 +56,9 @@
   $('neutronCount').textContent = String(el.neutrons);
   $('electronCount').textContent = String(el.z);
   $('configMain').innerHTML = superscriptConfig(el.config);
+  $('shellText').textContent = el.shells.map((count, index) =>
+    `${'KLMNOPQ'[index] || index + 1} ${count}`
+  ).join(' · ');
   $('shellChips').innerHTML = el.shells.map((count, index) => {
     const name = 'KLMNOPQ'[index] || index + 1;
     return `<button class="shell-chip" type="button" data-shell="${index}" aria-pressed="false" aria-label="${name} 层，${count} 个电子"><i>${name}</i><b>${count}</b></button>`;

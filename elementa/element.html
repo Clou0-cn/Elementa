@@ -97,9 +97,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
             </button>
             <button class="atom-button icon-button reset-button" id="resetView" type="button" aria-label="复位视角" title="复位视角">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.35 5.65M4 20v-7h7"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>
             </button>
           </div>
+        </div>
+        <div class="stage-shells" role="group" aria-label="按电子层聚焦">
+          <span class="stage-shells-label">聚焦电子层</span>
+          <div class="shell-chips" id="shellChips"></div>
         </div>
       </section>
 
@@ -125,7 +129,7 @@
           <code class="config-main" id="configMain">[He] 2s<sup>2</sup> 2p<sup>2</sup></code>
           <div class="shells-line">
             <span class="shells-label">电子层</span>
-            <div class="shell-chips" id="shellChips"></div>
+            <p class="shells-text" id="shellText"></p>
           </div>
         </div>
       </section>
