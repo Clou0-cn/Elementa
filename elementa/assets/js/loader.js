@@ -65,48 +65,30 @@
     table.appendChild(cell);
     cells[z] = cell;
   }
+  // Keep the two range notes in their original places; they are annotations,
+  // not element cells, so they never take part in the fill.
+  for (const [row, text] of [[6, '57–71'], [7, '89–103']]) {
+    const note = document.createElement('span');
+    note.className = 'mcell is-placeholder';
+    note.style.gridColumn = '3';
+    note.style.gridRow = String(row);
+    note.textContent = text;
+    note.setAttribute('aria-hidden', 'true');
+    table.appendChild(note);
+  }
 
   // ── curved HUD lettering, built at the real viewport size ────────────────
   const svg = document.getElementById('loaderLines');
-  const loaderNode = document.getElementById('loaderNode');
-  const loaderState = document.getElementById('loaderState');
   let progressText = null;
   let progressPrefix = '';
   let lastFilled = 0;
   let lastPercent = -1;
 
-  function makePath(commands, W, H, dy = 0) {
-    return commands.map(([op, ...values]) => {
-      let part = op;
-      for (let i = 0; i < values.length; i += 2) {
-        part += ` ${(values[i] * W).toFixed(1)} ${(values[i + 1] * H + dy).toFixed(1)}`;
-      }
-      return part;
-    }).join(' ');
+  // One broad quadratic arc, like the edge of a large-radius curved display.
+  // The top bows down toward the centre; the bottom is its quiet mirror.
+  function arcPath(W, edgeY, sag, dy = 0) {
+    return `M 0 ${(edgeY + dy).toFixed(1)} Q ${(W / 2).toFixed(1)} ${(edgeY + sag * 2 + dy).toFixed(1)} ${W.toFixed(1)} ${(edgeY + dy).toFixed(1)}`;
   }
-
-  const TOP = [
-    ['M', 0, 0.045],
-    ['C', 0.10, 0.047, 0.23, 0.082, 0.33, 0.10],
-    ['C', 0.372, 0.108, 0.382, 0.122, 0.39, 0.138],
-    ['C', 0.40, 0.148, 0.46, 0.149, 0.50, 0.149],
-    ['C', 0.54, 0.149, 0.60, 0.148, 0.61, 0.138],
-    ['C', 0.618, 0.122, 0.628, 0.108, 0.67, 0.10],
-    ['C', 0.77, 0.082, 0.90, 0.047, 1, 0.045],
-  ];
-  const BOTTOM = [
-    ['M', 0, 0.925],
-    ['C', 0.10, 0.923, 0.24, 0.885, 0.33, 0.86],
-    ['C', 0.38, 0.85, 0.389, 0.842, 0.397, 0.833],
-    ['C', 0.407, 0.824, 0.47, 0.824, 0.50, 0.824],
-    ['C', 0.53, 0.824, 0.593, 0.824, 0.603, 0.833],
-    ['C', 0.611, 0.842, 0.62, 0.85, 0.67, 0.86],
-    ['C', 0.76, 0.885, 0.90, 0.923, 1, 0.925],
-  ];
-  const WORD = [
-    ['M', 0.389, 0.1165],
-    ['C', 0.428, 0.129, 0.572, 0.129, 0.611, 0.1165],
-  ];
 
   const LEFT_WIDE = [
     '// TELEMETRY / FIELD NOTES',
@@ -132,31 +114,45 @@
     'ELECTRON FIELD ONLINE',
     'DESIGNED BY DEEPSEEK',
   ];
+  const LEFT_TERSE = [
+    '// FIELD NOTES',
+    '118 NODES / 7 PERIODS',
+    'ASSEMBLING MATTER...',
+  ];
+  const RIGHT_TERSE = [
+    'ELEMENTA / ATLAS 118',
+    'H 1.008 >>> Og 295.216',
+    'DESIGNED BY DEEPSEEK',
+  ];
 
   function buildCurves() {
     const W = Math.max(1, window.innerWidth);
     const H = Math.max(1, window.innerHeight);
     const compact = W < 900;
     const narrow = W < 620;
-    const topD = makePath(TOP, W, H);
-    const bottomD = makePath(BOTTOM, W, H);
-    const wordD = makePath(WORD, W, H);
-    const topGap = Math.max(18, H * 0.02);
-    const labelD = makePath(TOP, W, H, -topGap);
+    const terse = H < 720;
+    const topEdge = H * 0.04;
+    const topSag = Math.min(H * 0.105, W * 0.14);
+    const bottomEdge = H * 0.895;
+    const bottomSag = Math.min(H * 0.085, W * 0.09);
+    const topD = arcPath(W, topEdge, topSag);
+    const bottomD = arcPath(W, bottomEdge, bottomSag);
+    const topGap = Math.max(18, H * 0.019);
+    const topTextD = arcPath(W, topEdge, topSag, -topGap);
 
-    const hudSize = Math.max(8, Math.min(11.5, W * 0.0072));
+    const hudSize = Math.max(8, Math.min(10.5, W * 0.0066));
     const progressSize = Math.max(9, Math.min(13.5, W * 0.0084));
     const wordSize = Math.max(11, Math.min(38, W * 0.0236));
-    const available = H * 0.075;
-    const startGap = Math.min(17, Math.max(hudSize * 1.2, H * 0.015));
-    const rowGap = Math.min(14, Math.max(hudSize * 1.13, (available - startGap - hudSize * 1.3) / 3));
+    const available = H * 0.103;
+    const startGap = Math.min(15, Math.max(hudSize * 1.2, H * 0.014));
+    const rowGap = Math.min(12.8, available * 0.16, Math.max(hudSize * 1.05, (available - startGap - hudSize * 1.3) / 3));
     const rowOffsets = [0, 1, 2, 3].map((index) => startGap + index * rowGap);
     const rowPaths = rowOffsets.map((offset, index) =>
-      `<path id="loaderRowPath${index}" d="${makePath(BOTTOM, W, H, offset)}"/>`
+      `<path id="loaderRowPath${index}" d="${arcPath(W, bottomEdge, bottomSag, offset)}"/>`
     ).join('');
 
-    const leftRows = compact ? LEFT_COMPACT : LEFT_WIDE;
-    const rightRows = compact ? RIGHT_COMPACT : RIGHT_WIDE;
+    const leftRows = terse ? LEFT_TERSE : (compact ? LEFT_COMPACT : LEFT_WIDE);
+    const rightRows = terse ? RIGHT_TERSE : (compact ? RIGHT_COMPACT : RIGHT_WIDE);
     const leftStart = compact ? '1.8%' : '1.45%';
     const rightStart = compact ? '98.2%' : '98.55%';
     const leftText = leftRows.map((text, index) =>
@@ -172,14 +168,13 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
       `<defs>` +
-      `<path id="loaderTopLabelPath" d="${labelD}"/>` +
-      `<path id="loaderWordPath" d="${wordD}"/>` +
+      `<path id="loaderTopTextPath" d="${topTextD}"/>` +
       rowPaths +
       `</defs>` +
       `<path class="loader-contour" d="${topD}"/>` +
       `<path class="loader-contour" d="${bottomD}"/>` +
-      `<text class="loader-hud loader-progress" aria-hidden="true"><textPath href="#loaderTopLabelPath" startOffset="2%"><tspan id="loaderProgressText"></tspan></textPath></text>` +
-      `<text class="loader-word" text-anchor="middle" aria-hidden="true"><textPath href="#loaderWordPath" startOffset="50%">LOADING</textPath></text>` +
+      `<text class="loader-hud loader-progress" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="1.8%"><tspan id="loaderProgressText"></tspan></textPath></text>` +
+      `<text class="loader-word" text-anchor="middle" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="50%">LOADING</textPath></text>` +
       leftText + rightText;
 
     progressText = document.getElementById('loaderProgressText');
@@ -195,8 +190,6 @@
       progressText.textContent = `${progressPrefix}${String(percent).padStart(2, '0')}%`;
       lastPercent = percent;
     }
-    if (loaderNode) loaderNode.textContent = `${String(filled).padStart(3, '0')} / 118`;
-    if (loaderState) loaderState.textContent = filled === 118 ? 'STATE: READY' : 'STATE: ASSEMBLING';
   }
 
   // ── crisp two-state filling: outline → flat solid, no tween between ─────

@@ -1,7 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════
    ELEMENTA · Loading
-   A light technical drawing: two cobalt contour lines, a compact HUD frame,
-   and the 118-element lattice filling one flat square at a time.
+   A refines the hand sketch: the original porcelain-blue backdrop, two smooth
+   curved-screen contours, two ruled side lines around the untouched lattice,
+   and flat two-state squares filling H → Og.
    ════════════════════════════════════════════════════════════════════ */
 
 html.is-loading { overflow: hidden; }
@@ -16,9 +17,11 @@ html.is-loading body { overflow: hidden; }
   inset: 0;
   z-index: var(--z-loader);
   overflow: hidden;
-  background-color: #fbfdff;
-  background-image: radial-gradient(circle at 1px 1px, rgba(24, 86, 203, 0.115) 0.65px, transparent 0.85px);
-  background-size: 26px 26px;
+  /* The original Loading backdrop: porcelain paper with two faint cool glows. */
+  background:
+    radial-gradient(ellipse 44% 45% at 50% 46%, rgba(120, 188, 255, 0.15), transparent 72%),
+    radial-gradient(ellipse 76% 82% at 50% 48%, rgba(219, 237, 255, 0.34), transparent 80%),
+    var(--paper);
   color: var(--loader-ink);
   opacity: 1;
   visibility: visible;
@@ -30,8 +33,19 @@ html.is-loading body { overflow: hidden; }
   visibility: hidden;
   pointer-events: none;
 }
+/* Keep the original fine paper grain above the tinted backdrop. */
+.page-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
 
-/* ── the two contours + all curved HUD lettering ─────────────────────── */
+/* ── curved-screen contours + lettering set on the very same curves ───── */
 
 .loader-lines {
   position: absolute;
@@ -65,7 +79,7 @@ html.is-loading body { overflow: hidden; }
   letter-spacing: 0.07em;
 }
 .loader-word {
-  fill: #174fbd;
+  fill: #1658dc;
   font-family: "Bahnschrift", var(--loader-mono);
   font-size: var(--loader-word-size, 36px);
   font-weight: 300;
@@ -73,63 +87,48 @@ html.is-loading body { overflow: hidden; }
 }
 .loader-signature { fill: #123f9d; font-weight: 700; letter-spacing: 0.08em; }
 
-/* ── compact HUD frame + lattice ─────────────────────────────────────── */
+/* ── the centre is bounded only by two vertical lines ─────────────────── */
 
-.loader-frame {
+.loader-stage {
+  --stage-inset: clamp(12px, 4vw, 64px);
   position: absolute;
   left: 50%;
   top: 50%;
   z-index: 2;
-  width: min(880px, calc(100vw - 96px), 95vh);
-  padding: clamp(20px, 2.4vh, 28px) clamp(22px, 2.4vw, 36px) clamp(14px, 1.8vh, 20px);
-  border: 1px solid rgba(23, 87, 198, 0.40);
-  border-radius: 1px;
-  background: rgba(251, 253, 255, 0.86);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.72), 0 24px 70px rgba(55, 117, 205, 0.055);
+  width: min(56rem, calc(100vw - 16px), 95vh);
+  padding: clamp(12px, 1.5vh, 17px) 0 clamp(10px, 1.4vh, 15px);
+  border-left: 1px solid rgba(23, 92, 255, 0.52);
+  border-right: 1px solid rgba(23, 92, 255, 0.52);
   transform: translate(-50%, -50%);
 }
-.loader-frame::before,
-.loader-frame::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  pointer-events: none;
-}
-.loader-frame::before { left: -1px; top: -1px; border-left: 2px solid var(--loader-blue); border-top: 2px solid var(--loader-blue); }
-.loader-frame::after { right: -1px; bottom: -1px; border-right: 2px solid var(--loader-blue); border-bottom: 2px solid var(--loader-blue); }
 
-.loader-frame-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: clamp(11px, 1.5vh, 16px);
-  padding-bottom: clamp(8px, 1vh, 11px);
-  border-bottom: 1px solid rgba(23, 92, 255, 0.22);
+.loader-system {
+  display: inline-block;
+  min-width: min(21rem, 70%);
+  margin: 0 0 clamp(10px, 1.6vh, 16px) clamp(12px, 1.25vw, 18px);
+  padding-bottom: clamp(5px, 0.8vh, 8px);
+  border-bottom: 1px solid rgba(23, 92, 255, 0.32);
   color: var(--loader-ink);
   font-family: var(--loader-mono);
-  font-size: clamp(9px, 0.73vw, 11px);
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  line-height: 1.4;
+  font-size: clamp(9px, 0.76vw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  line-height: 1.35;
   white-space: nowrap;
 }
-.loader-sys { color: #164dbb; font-weight: 700; }
-.loader-dots { margin-left: 1px; opacity: 0.75; }
-.loader-node { color: #3a6bcc; font-variant-numeric: tabular-nums; }
 
 .mini-table {
   display: grid;
   grid-template-columns: repeat(18, minmax(0, 1fr));
   gap: clamp(3px, 0.3vw, 4.8px);
-  width: 100%;
+  width: min(48rem, calc(100% - var(--stage-inset) * 2));
+  margin-inline: auto;
 }
 .mcell {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid rgba(23, 92, 255, 0.31);
+  border: 1px solid rgba(23, 92, 255, 0.32);
   border-radius: 2px;
   background: transparent;
 }
@@ -137,38 +136,51 @@ html.is-loading body { overflow: hidden; }
   border-color: var(--loader-blue);
   background: var(--loader-blue);
 }
+.mcell.is-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+  color: rgba(35, 83, 177, 0.58);
+  font-family: var(--loader-mono);
+  font-size: clamp(6px, 0.55vw, 8.5px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
 
-.loader-frame-foot {
+.loader-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: clamp(10px, 1.45vh, 15px);
-  color: #3566c6;
+  width: min(48rem, calc(100% - var(--stage-inset) * 2));
+  margin: clamp(10px, 1.6vh, 16px) auto 0;
+  color: #3a6bc8;
   font-family: var(--loader-mono);
-  font-size: clamp(8px, 0.66vw, 10px);
+  font-size: clamp(8px, 0.67vw, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.055em;
   line-height: 1.35;
   white-space: nowrap;
 }
 .loader-access {
   display: inline-block;
   padding: 4px 7px 3px;
-  border: 1px solid rgba(23, 92, 255, 0.36);
-  border-radius: 2px;
-  color: #1f58c6;
+  border: 1px solid rgba(23, 92, 255, 0.42);
+  border-radius: 1px;
+  color: #1c56c3;
 }
-.loader-state { color: #396bc8; }
+.loader-seek { color: #396bc8; }
 
 /* ── responsive ──────────────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
-  .loader-frame { width: calc(100vw - 32px); padding: 17px 15px 14px; }
-  .loader-frame-head { margin-bottom: 11px; padding-bottom: 8px; font-size: 8.5px; letter-spacing: 0.065em; }
+  .loader-stage { --stage-inset: clamp(10px, 3vw, 24px); }
+  .loader-system { min-width: min(16rem, 72%); margin-left: 12px; font-size: 9px; letter-spacing: 0.075em; }
   .mini-table { gap: clamp(2px, 0.42vw, 3px); }
   .mcell { border-radius: 1.5px; }
-  .loader-frame-foot { margin-top: 11px; font-size: 8px; letter-spacing: 0.035em; gap: 8px; }
+  .loader-foot { font-size: 8px; letter-spacing: 0.035em; gap: 8px; }
   .loader-access { padding: 3px 5px 2px; }
 }
 
@@ -177,10 +189,10 @@ html.is-loading body { overflow: hidden; }
 }
 
 @media (max-width: 420px) {
-  .page-loader { background-size: 22px 22px; }
-  .loader-frame { width: calc(100vw - 26px); padding: 15px 12px 12px; }
-  .loader-frame-head { gap: 8px; }
-  .loader-frame-foot { flex-wrap: wrap; justify-content: flex-start; }
+  .loader-stage { padding-top: 13px; padding-bottom: 12px; }
+  .loader-system { margin-left: 10px; margin-bottom: 10px; }
+  .loader-foot { margin-top: 10px; font-size: 7.8px; letter-spacing: 0.025em; }
+  .loader-access { padding: 3px 4px 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
