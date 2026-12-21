@@ -27,22 +27,19 @@
 <body class="home">
   <a class="skip-link" href="#main">跳到主要内容</a>
 
-  <!-- ── Loading：一张周期表从 H 逐格亮到 Og，资源就绪后淡出 ───────── -->
+  <!-- ── Loading：蓝色线稿上的周期表，从 H 逐格填充到 Og ───────────── -->
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="元素周期表正在依次填满，正在载入元素志">
-    <div class="loader-mark" aria-hidden="true">
-      <span class="brand-glyph">
-        <svg viewBox="0 0 40 40" focusable="false">
-          <rect x="1" y="1" width="38" height="38" rx="9" fill="currentColor"/>
-          <path d="M12 11.5h16M12 20h12.5M12 28.5h16" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
-          <circle cx="29.5" cy="20" r="2.2" fill="#9ED8FF"/>
-        </svg>
-      </span>
-      <span class="brand-word"><strong>ELEMENTA</strong><span class="brand-cn">元素志</span></span>
-    </div>
-
-    <div class="loader-core" aria-hidden="true">
+    <svg class="loader-lines" id="loaderLines" aria-hidden="true" focusable="false"></svg>
+    <div class="loader-frame" aria-hidden="true">
+      <div class="loader-frame-head">
+        <span class="loader-sys">// SYSTEM LOADING<span class="loader-dots">...</span></span>
+        <span class="loader-node" id="loaderNode">000 / 118</span>
+      </div>
       <div class="mini-table" id="introTable"></div>
-      <p class="loading-copy"><span class="copy-number">118</span> 种元素，依次就位</p>
+      <div class="loader-frame-foot">
+        <span class="loader-access">ACCESS: PERIODIC_ATLAS</span>
+        <span class="loader-state" id="loaderState">STATE: ASSEMBLING</span>
+      </div>
     </div>
   </div>
 

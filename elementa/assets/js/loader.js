@@ -1,7 +1,8 @@
 /* ELEMENTA · intro
-   One periodic table fills from H to Og, holds for a beat, then loops only while
-   the page is still loading. Once resources and fonts are ready it dissolves into
-   the prerendered homepage. With ?skipintro present the overlay is skipped. */
+   A compact 118-cell lattice fills H → Og on a light technical drawing.
+   Cells have only two states — empty outline or one solid flat square — so the
+   fill is crisp. Once the first sweep and resources are ready it hands over to
+   the prerendered homepage. ?skipintro skips the overlay entirely. */
 (() => {
   'use strict';
 
@@ -34,7 +35,7 @@
     shell.setAttribute('aria-hidden', 'true');
   }
 
-  const symbols = (window.ELEMENTA && window.ELEMENTA.symbols) || [];
+  // ── the lattice ─────────────────────────────────────────────────────────
   const layoutFor = (z) => {
     if (z === 1) return [1, 1];
     if (z === 2) return [18, 1];
@@ -60,61 +61,165 @@
     cell.className = 'mcell';
     cell.style.gridColumn = String(col);
     cell.style.gridRow = String(row);
-    cell.textContent = symbols[z - 1] || '';
     cell.setAttribute('aria-hidden', 'true');
     table.appendChild(cell);
     cells[z] = cell;
   }
-  for (const [row, text] of [[6, '57–71'], [7, '89–103']]) {
-    const note = document.createElement('span');
-    note.className = 'mcell is-placeholder';
-    note.style.gridColumn = '3';
-    note.style.gridRow = String(row);
-    note.textContent = text;
-    note.setAttribute('aria-hidden', 'true');
-    table.appendChild(note);
+
+  // ── curved HUD lettering, built at the real viewport size ────────────────
+  const svg = document.getElementById('loaderLines');
+  const loaderNode = document.getElementById('loaderNode');
+  const loaderState = document.getElementById('loaderState');
+  let progressText = null;
+  let progressPrefix = '';
+  let lastFilled = 0;
+  let lastPercent = -1;
+
+  function makePath(commands, W, H, dy = 0) {
+    return commands.map(([op, ...values]) => {
+      let part = op;
+      for (let i = 0; i < values.length; i += 2) {
+        part += ` ${(values[i] * W).toFixed(1)} ${(values[i + 1] * H + dy).toFixed(1)}`;
+      }
+      return part;
+    }).join(' ');
   }
 
-  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-  const mix = (a, b, t) => a + (b - a) * t;
-  const rgb = (a, b, t) => `rgb(${Math.round(mix(a[0], b[0], t))}, ${Math.round(mix(a[1], b[1], t))}, ${Math.round(mix(a[2], b[2], t))})`;
+  const TOP = [
+    ['M', 0, 0.045],
+    ['C', 0.10, 0.047, 0.23, 0.082, 0.33, 0.10],
+    ['C', 0.372, 0.108, 0.382, 0.122, 0.39, 0.138],
+    ['C', 0.40, 0.148, 0.46, 0.149, 0.50, 0.149],
+    ['C', 0.54, 0.149, 0.60, 0.148, 0.61, 0.138],
+    ['C', 0.618, 0.122, 0.628, 0.108, 0.67, 0.10],
+    ['C', 0.77, 0.082, 0.90, 0.047, 1, 0.045],
+  ];
+  const BOTTOM = [
+    ['M', 0, 0.925],
+    ['C', 0.10, 0.923, 0.24, 0.885, 0.33, 0.86],
+    ['C', 0.38, 0.85, 0.389, 0.842, 0.397, 0.833],
+    ['C', 0.407, 0.824, 0.47, 0.824, 0.50, 0.824],
+    ['C', 0.53, 0.824, 0.593, 0.824, 0.603, 0.833],
+    ['C', 0.611, 0.842, 0.62, 0.85, 0.67, 0.86],
+    ['C', 0.76, 0.885, 0.90, 0.923, 1, 0.925],
+  ];
+  const WORD = [
+    ['M', 0.389, 0.1165],
+    ['C', 0.428, 0.129, 0.572, 0.129, 0.611, 0.1165],
+  ];
 
-  const BASE_A = [44, 115, 255];
-  const BASE_B = [14, 73, 223];
-  const HOT_A = [130, 211, 255];
-  const HOT_B = [45, 128, 255];
-  const TRAIL = 8.5;
-  let lastFilled = 0;
+  const LEFT_WIDE = [
+    '// TELEMETRY / FIELD NOTES',
+    'PROTON FIELD  001 >>> 118',
+    'ELECTRON SHELLS  CALIBRATING',
+    'MATTER ASSEMBLY  IN PROGRESS',
+  ];
+  const RIGHT_WIDE = [
+    'ELEMENTA / PERIODIC ATLAS 118',
+    'H 1.008 >>> Og 295.216',
+    '118 ELEMENTS / 7 PERIODS / 18 GROUPS',
+    'DESIGNED BY DEEPSEEK / 2026',
+  ];
+  const LEFT_COMPACT = [
+    '// FIELD NOTES',
+    '118 NODES / 7 PERIODS',
+    'PROTON LINK: STABLE',
+    'ASSEMBLING MATTER...',
+  ];
+  const RIGHT_COMPACT = [
+    'ELEMENTA / ATLAS 118',
+    'H 1.008 >>> Og 295.216',
+    'ELECTRON FIELD ONLINE',
+    'DESIGNED BY DEEPSEEK',
+  ];
 
-  // Filled cells settle into cobalt; a short azure tail marks the filling front.
+  function buildCurves() {
+    const W = Math.max(1, window.innerWidth);
+    const H = Math.max(1, window.innerHeight);
+    const compact = W < 900;
+    const narrow = W < 620;
+    const topD = makePath(TOP, W, H);
+    const bottomD = makePath(BOTTOM, W, H);
+    const wordD = makePath(WORD, W, H);
+    const topGap = Math.max(18, H * 0.02);
+    const labelD = makePath(TOP, W, H, -topGap);
+
+    const hudSize = Math.max(8, Math.min(11.5, W * 0.0072));
+    const progressSize = Math.max(9, Math.min(13.5, W * 0.0084));
+    const wordSize = Math.max(11, Math.min(38, W * 0.0236));
+    const available = H * 0.075;
+    const startGap = Math.min(17, Math.max(hudSize * 1.2, H * 0.015));
+    const rowGap = Math.min(14, Math.max(hudSize * 1.13, (available - startGap - hudSize * 1.3) / 3));
+    const rowOffsets = [0, 1, 2, 3].map((index) => startGap + index * rowGap);
+    const rowPaths = rowOffsets.map((offset, index) =>
+      `<path id="loaderRowPath${index}" d="${makePath(BOTTOM, W, H, offset)}"/>`
+    ).join('');
+
+    const leftRows = compact ? LEFT_COMPACT : LEFT_WIDE;
+    const rightRows = compact ? RIGHT_COMPACT : RIGHT_WIDE;
+    const leftStart = compact ? '1.8%' : '1.45%';
+    const rightStart = compact ? '98.2%' : '98.55%';
+    const leftText = leftRows.map((text, index) =>
+      `<text class="loader-hud" aria-hidden="true"><textPath href="#loaderRowPath${index}" startOffset="${leftStart}">${text}</textPath></text>`
+    ).join('');
+    const rightText = rightRows.map((text, index) =>
+      `<text class="loader-hud${index === rightRows.length - 1 ? ' loader-signature' : ''}" text-anchor="end" aria-hidden="true"><textPath href="#loaderRowPath${index}" startOffset="${rightStart}">${text}</textPath></text>`
+    ).join('');
+
+    svg.style.setProperty('--loader-hud-size', `${hudSize.toFixed(2)}px`);
+    svg.style.setProperty('--loader-progress-size', `${progressSize.toFixed(2)}px`);
+    svg.style.setProperty('--loader-word-size', `${wordSize.toFixed(2)}px`);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML =
+      `<defs>` +
+      `<path id="loaderTopLabelPath" d="${labelD}"/>` +
+      `<path id="loaderWordPath" d="${wordD}"/>` +
+      rowPaths +
+      `</defs>` +
+      `<path class="loader-contour" d="${topD}"/>` +
+      `<path class="loader-contour" d="${bottomD}"/>` +
+      `<text class="loader-hud loader-progress" aria-hidden="true"><textPath href="#loaderTopLabelPath" startOffset="2%"><tspan id="loaderProgressText"></tspan></textPath></text>` +
+      `<text class="loader-word" text-anchor="middle" aria-hidden="true"><textPath href="#loaderWordPath" startOffset="50%">LOADING</textPath></text>` +
+      leftText + rightText;
+
+    progressText = document.getElementById('loaderProgressText');
+    progressPrefix = narrow ? '// LOAD: ' : '// PROGRESS: ';
+    lastPercent = -1;
+    updateReadouts();
+  }
+
+  function updateReadouts() {
+    const filled = Math.max(0, Math.min(118, lastFilled));
+    const percent = Math.round((filled / 118) * 100);
+    if (percent !== lastPercent && progressText) {
+      progressText.textContent = `${progressPrefix}${String(percent).padStart(2, '0')}%`;
+      lastPercent = percent;
+    }
+    if (loaderNode) loaderNode.textContent = `${String(filled).padStart(3, '0')} / 118`;
+    if (loaderState) loaderState.textContent = filled === 118 ? 'STATE: READY' : 'STATE: ASSEMBLING';
+  }
+
+  // ── crisp two-state filling: outline → flat solid, no tween between ─────
   function paint(progress) {
     const filled = Math.floor(progress + 1e-6);
     for (let z = 1; z <= 118; z++) {
-      const cell = cells[z];
-      if (z > filled) {
-        if (z <= lastFilled) {
-          cell.classList.remove('is-filled');
-          cell.style.backgroundImage = '';
-          cell.style.boxShadow = '';
-          cell.style.transform = '';
-        }
-        continue;
-      }
-      if (z > lastFilled) cell.classList.add('is-filled');
-      const age = progress - z;
-      const heat = Math.pow(clamp(1 - age / TRAIL, 0, 1), 1.65);
-      if (heat > 0.008) {
-        cell.style.backgroundImage = `linear-gradient(145deg, ${rgb(BASE_A, HOT_A, heat)} 0%, ${rgb(BASE_B, HOT_B, heat)} 100%)`;
-        cell.style.boxShadow = `0 ${Math.round(2 + heat * 8)}px ${Math.round(7 + heat * 20)}px rgba(32, 122, 255, ${(0.12 + heat * 0.30).toFixed(3)})`;
-        cell.style.transform = `translateY(${(-heat * 1.6).toFixed(2)}px) scale(${(1 + heat * 0.045).toFixed(3)})`;
-      } else {
-        cell.style.backgroundImage = '';
-        cell.style.boxShadow = '';
-        cell.style.transform = '';
+      const shouldFill = z <= filled;
+      if (cells[z].classList.contains('is-filled') !== shouldFill) {
+        cells[z].classList.toggle('is-filled', shouldFill);
       }
     }
-    lastFilled = filled;
+    if (filled !== lastFilled || progress === 0) {
+      lastFilled = filled;
+      updateReadouts();
+    }
   }
+
+  buildCurves();
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(buildCurves);
+  }, { passive: true });
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let fontsReady = !document.fonts;
@@ -145,7 +250,7 @@
     window.setTimeout(() => { loader.hidden = true; }, 460);
   }
 
-  // No motion: present the finished table for a blink, then hand over immediately.
+  // No motion: present the finished lattice for a blink, then hand over.
   if (reduced) {
     paint(118);
     window.setTimeout(finish, 180);
