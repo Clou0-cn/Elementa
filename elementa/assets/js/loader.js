@@ -1,10 +1,9 @@
 /* ELEMENTA · intro
-   A compact 118-cell lattice fills H → Og on a light technical drawing.
-   Cells have only two states — empty outline or one solid flat square — so the
-   fill is crisp. The percentage is measured from real completed page assets:
-   CSS, scripts and the two self-hosted fonts, weighted by their file sizes.
-   When the document and fonts are genuinely ready it holds for a short beat
-   and hands over to the prerendered homepage. ?skipintro skips the overlay. */
+   A compact 118-cell lattice fills H → Og on a light technical drawing, keeping
+   the original timed sweep. The percentage beside it is separate and real: it
+   is measured from completed page assets (CSS, scripts, the two self-hosted
+   fonts) weighted by file size. The overlay leaves after the first full sweep
+   coincides with genuinely ready resources. ?skipintro skips it entirely. */
 (() => {
   'use strict';
 
@@ -236,22 +235,25 @@
     }
   }
 
-  // ── crisp two-state filling, driven by measured completion ratio ─────────
-  function paint(ratio) {
-    const bounded = Math.max(0, Math.min(1, ratio));
-    const filled = Math.round(bounded * 118);
+  // The top-left number is real resource progress, independent of the sweep.
+  function showMeasuredProgress(ratio) {
+    const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+    if (percent !== shownPercent) {
+      shownPercent = percent;
+      updateReadouts();
+    }
+  }
+
+  // ── crisp two-state filling: outline → flat solid, no tween between ─────
+  function paint(progress) {
+    const filled = Math.floor(progress + 1e-6);
     for (let z = 1; z <= 118; z++) {
       const shouldFill = z <= filled;
       if (cells[z].classList.contains('is-filled') !== shouldFill) {
         cells[z].classList.toggle('is-filled', shouldFill);
       }
     }
-    const percent = Math.round(bounded * 100);
-    if (filled !== lastFilled || percent !== shownPercent) {
-      lastFilled = filled;
-      shownPercent = percent;
-      updateReadouts();
-    }
+    lastFilled = filled;
   }
 
   buildCurves();
@@ -267,7 +269,7 @@
   // two are known-complete from the first frame; every other item is counted
   // only after Resource Timing reports that it has really been downloaded.
   const INDEX_WEIGHT = 6902;
-  const LOADER_WEIGHT = 13564;
+  const LOADER_WEIGHT = 14111;
   const RESOURCE_WEIGHTS = [
     ['/assets/css/site.css', 5340],
     ['/assets/css/loader.css', 6724],
@@ -298,8 +300,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let fontsReady = !document.fonts;
   let finished = false;
+  let finishing = false;
+  let finishAt = 0;
   let startAt = 0;
-  let readyAt = 0;
   let raf = 0;
 
   if (document.fonts && document.fonts.ready) {
@@ -323,28 +326,54 @@
     window.setTimeout(() => { loader.hidden = true; }, 460);
   }
 
+  // No motion: the completed lattice is shown briefly, as before. The label
+  // still reflects measured state and never invents a percentage.
+  if (reduced) {
+    paint(118);
+    showMeasuredProgress(measuredProgress());
+    window.setTimeout(finish, 180);
+    return;
+  }
+
+  const FILL = 1150;
+  const HOLD = 140;
+  const GAP = 110;
+  const TOTAL = FILL + HOLD + GAP;
+
   function frame(now) {
     if (!startAt) startAt = now;
-    const ready = resourcesReady();
-    paint(ready ? 1 : measuredProgress());
-
-    if (ready) {
-      if (!readyAt) readyAt = now;
-      // The percentage is already an honest 100%. This short, clearly-defined
-      // presentation beat and the minimum visible time only pace the handoff;
-      // they never advance the number or pretend to be loading work.
-      const finishAt = reduced
-        ? now
-        : Math.max(readyAt + 260, startAt + 700);
+    showMeasuredProgress(resourcesReady() ? 1 : measuredProgress());
+    if (finishing) {
+      paint(118);
       if (now >= finishAt) {
         finish();
         return;
       }
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+
+    const t = (now - startAt) % TOTAL;
+    let progress;
+    if (t < FILL) {
+      const k = t / FILL;
+      progress = 118 * (0.5 - 0.5 * Math.cos(Math.PI * k));
+    } else if (t < FILL + HOLD) {
+      progress = 118;
+    } else {
+      progress = 0;
+    }
+    paint(progress);
+
+    // Only leave when the first complete sweep coincides with ready resources.
+    if (t >= FILL && t < FILL + HOLD && resourcesReady()) {
+      finishing = true;
+      finishAt = now + (FILL + HOLD - t) + 20;
     }
     raf = requestAnimationFrame(frame);
   }
 
-  // The first displayed value is the measured state, not an invented zero.
-  paint(measuredProgress());
+  paint(0);
+  showMeasuredProgress(measuredProgress());
   raf = requestAnimationFrame(frame);
 })();
