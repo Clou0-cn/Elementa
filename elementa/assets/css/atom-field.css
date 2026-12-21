@@ -142,7 +142,7 @@
 .stage-z { color: var(--ink-3); font-family: var(--font-sans); font-size: 10.5px; letter-spacing: 0.16em; }
 
 .stage-hint {
-  bottom: 81px;
+  bottom: 126px;
   color: #657b9b;
   font-family: var(--font-sans);
   font-size: 10.5px;
@@ -154,7 +154,7 @@
 .stage-shells {
   position: absolute;
   left: 50%;
-  bottom: 112px;
+  bottom: 16px;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -201,7 +201,7 @@
 .stage-shells .shell-chip[aria-pressed="true"] b { color: #fff; }
 .atom-stage.is-fallback + .stage-shells { bottom: 34px; }
 .atom-controls {
-  bottom: 16px;
+  bottom: 66px;
   gap: 3px;
   padding: 3px 7px;
   border: 1px solid rgba(20, 72, 160, 0.20);

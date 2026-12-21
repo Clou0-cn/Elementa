@@ -1,8 +1,10 @@
 /* ELEMENTA · intro
    A compact 118-cell lattice fills H → Og on a light technical drawing.
    Cells have only two states — empty outline or one solid flat square — so the
-   fill is crisp. Once the first sweep and resources are ready it hands over to
-   the prerendered homepage. ?skipintro skips the overlay entirely. */
+   fill is crisp. The percentage is measured from real completed page assets:
+   CSS, scripts and the two self-hosted fonts, weighted by their file sizes.
+   When the document and fonts are genuinely ready it holds for a short beat
+   and hands over to the prerendered homepage. ?skipintro skips the overlay. */
 (() => {
   'use strict';
 
@@ -81,8 +83,9 @@
   const svg = document.getElementById('loaderLines');
   let progressText = null;
   let progressPrefix = '';
-  let lastFilled = 0;
+  let lastFilled = -1;
   let lastPercent = -1;
+  let shownPercent = 0;
 
   // A straight interface rule with a shallow chamfered centre bay, matching
   // the reference's top / bottom rails. Every part is a straight line segment.
@@ -227,25 +230,26 @@
   }
 
   function updateReadouts() {
-    const filled = Math.max(0, Math.min(118, lastFilled));
-    const percent = Math.round((filled / 118) * 100);
-    if (percent !== lastPercent && progressText) {
-      progressText.textContent = `${progressPrefix}${String(percent).padStart(2, '0')}%`;
-      lastPercent = percent;
+    if (shownPercent !== lastPercent && progressText) {
+      progressText.textContent = `${progressPrefix}${String(shownPercent).padStart(2, '0')}%`;
+      lastPercent = shownPercent;
     }
   }
 
-  // ── crisp two-state filling: outline → flat solid, no tween between ─────
-  function paint(progress) {
-    const filled = Math.floor(progress + 1e-6);
+  // ── crisp two-state filling, driven by measured completion ratio ─────────
+  function paint(ratio) {
+    const bounded = Math.max(0, Math.min(1, ratio));
+    const filled = Math.round(bounded * 118);
     for (let z = 1; z <= 118; z++) {
       const shouldFill = z <= filled;
       if (cells[z].classList.contains('is-filled') !== shouldFill) {
         cells[z].classList.toggle('is-filled', shouldFill);
       }
     }
-    if (filled !== lastFilled || progress === 0) {
+    const percent = Math.round(bounded * 100);
+    if (filled !== lastFilled || percent !== shownPercent) {
       lastFilled = filled;
+      shownPercent = percent;
       updateReadouts();
     }
   }
@@ -257,12 +261,45 @@
     resizeFrame = requestAnimationFrame(buildCurves);
   }, { passive: true });
 
+  // ── real progress: completed critical resources, weighted by file size ────
+  // Keep these weights in step with the files if a resource changes size a lot.
+  // The HTML has already parsed and this script is already executing, so those
+  // two are known-complete from the first frame; every other item is counted
+  // only after Resource Timing reports that it has really been downloaded.
+  const INDEX_WEIGHT = 6902;
+  const LOADER_WEIGHT = 13564;
+  const RESOURCE_WEIGHTS = [
+    ['/assets/css/site.css', 5340],
+    ['/assets/css/loader.css', 6724],
+    ['/assets/css/home.css', 16745],
+    ['/assets/js/elements-data.js', 27931],
+    ['/assets/js/nav-memory.js', 1591],
+    ['/assets/js/home.js', 13701],
+    ['/assets/fonts/elementa-serif.woff2', 200308],
+    ['/assets/fonts/elementa-sans.woff2', 153024],
+  ];
+  const TOTAL_WEIGHT = INDEX_WEIGHT + LOADER_WEIGHT + RESOURCE_WEIGHTS.reduce((sum, item) => sum + item[1], 0);
+  // Every synchronous stylesheet and script above this point has necessarily
+  // finished before this file can execute, so those bytes are already known.
+  const FONT_WEIGHTS = RESOURCE_WEIGHTS.slice(6);
+  const BASE_WEIGHT = TOTAL_WEIGHT - FONT_WEIGHTS.reduce((sum, item) => sum + item[1], 0);
+
+  function measuredProgress() {
+    let loaded = BASE_WEIGHT;
+    if (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
+      const entries = performance.getEntriesByType('resource');
+      for (const [suffix, weight] of FONT_WEIGHTS) {
+        if (entries.some((entry) => entry.name.split('?')[0].endsWith(suffix))) loaded += weight;
+      }
+    }
+    return Math.min(0.99, loaded / TOTAL_WEIGHT);
+  }
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let fontsReady = !document.fonts;
   let finished = false;
-  let finishing = false;
-  let finishAt = 0;
   let startAt = 0;
+  let readyAt = 0;
   let raf = 0;
 
   if (document.fonts && document.fonts.ready) {
@@ -286,50 +323,28 @@
     window.setTimeout(() => { loader.hidden = true; }, 460);
   }
 
-  // No motion: present the finished lattice for a blink, then hand over.
-  if (reduced) {
-    paint(118);
-    window.setTimeout(finish, 180);
-    return;
-  }
-
-  const FILL = 1150;
-  const HOLD = 140;
-  const GAP = 110;
-  const TOTAL = FILL + HOLD + GAP;
-
   function frame(now) {
     if (!startAt) startAt = now;
-    if (finishing) {
-      paint(118);
+    const ready = resourcesReady();
+    paint(ready ? 1 : measuredProgress());
+
+    if (ready) {
+      if (!readyAt) readyAt = now;
+      // The percentage is already an honest 100%. This short, clearly-defined
+      // presentation beat and the minimum visible time only pace the handoff;
+      // they never advance the number or pretend to be loading work.
+      const finishAt = reduced
+        ? now
+        : Math.max(readyAt + 260, startAt + 700);
       if (now >= finishAt) {
         finish();
         return;
       }
-      raf = requestAnimationFrame(frame);
-      return;
-    }
-
-    const t = (now - startAt) % TOTAL;
-    let progress;
-    if (t < FILL) {
-      const k = t / FILL;
-      progress = 118 * (0.5 - 0.5 * Math.cos(Math.PI * k));
-    } else if (t < FILL + HOLD) {
-      progress = 118;
-    } else {
-      progress = 0;
-    }
-    paint(progress);
-
-    // Only leave when the first complete sweep coincides with loaded resources.
-    if (t >= FILL && t < FILL + HOLD && resourcesReady()) {
-      finishing = true;
-      finishAt = now + (FILL + HOLD - t) + 20;
     }
     raf = requestAnimationFrame(frame);
   }
 
-  paint(0);
+  // The first displayed value is the measured state, not an invented zero.
+  paint(measuredProgress());
   raf = requestAnimationFrame(frame);
 })();
