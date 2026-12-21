@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════
    ELEMENTA · Loading
-   A refines the hand sketch: the original porcelain-blue backdrop, two smooth
-   curved-screen contours, two ruled side lines around the untouched lattice,
-   and flat two-state squares filling H → Og.
+   A refinement of the hand sketch: the original porcelain-blue backdrop, two
+   straight stepped interface rails, two ruled side lines around the untouched
+   lattice, and flat two-state squares filling H → Og.
    ════════════════════════════════════════════════════════════════════ */
 
 html.is-loading { overflow: hidden; }
@@ -45,7 +45,7 @@ html.is-loading body { overflow: hidden; }
   mix-blend-mode: multiply;
 }
 
-/* ── curved-screen contours + lettering set on the very same curves ───── */
+/* ── straight stepped rails + lettering set on the very same tangents ──── */
 
 .loader-lines {
   position: absolute;
@@ -58,7 +58,7 @@ html.is-loading body { overflow: hidden; }
   pointer-events: none;
   user-select: none;
 }
-.loader-contour {
+.loader-rule {
   fill: none;
   stroke: var(--loader-line);
   stroke-width: 1.35;
@@ -90,12 +90,12 @@ html.is-loading body { overflow: hidden; }
 /* ── the centre is bounded only by two vertical lines ─────────────────── */
 
 .loader-stage {
-  --stage-inset: clamp(12px, 4vw, 64px);
+  --stage-inset: clamp(12px, 2.35vw, 48px);
   position: absolute;
   left: 50%;
   top: 50%;
   z-index: 2;
-  width: min(56rem, calc(100vw - 16px), 95vh);
+  width: min(clamp(20.5rem, 44.5vw, 56rem), calc(100vw - 16px), 95vh);
   padding: clamp(12px, 1.5vh, 17px) 0 clamp(10px, 1.4vh, 15px);
   border-left: 1px solid rgba(23, 92, 255, 0.52);
   border-right: 1px solid rgba(23, 92, 255, 0.52);
@@ -104,7 +104,7 @@ html.is-loading body { overflow: hidden; }
 
 .loader-system {
   display: inline-block;
-  min-width: min(21rem, 70%);
+  min-width: min(20rem, 45%);
   margin: 0 0 clamp(10px, 1.6vh, 16px) clamp(12px, 1.25vw, 18px);
   padding-bottom: clamp(5px, 0.8vh, 8px);
   border-bottom: 1px solid rgba(23, 92, 255, 0.32);
@@ -177,7 +177,7 @@ html.is-loading body { overflow: hidden; }
 
 @media (max-width: 900px) {
   .loader-stage { --stage-inset: clamp(10px, 3vw, 24px); }
-  .loader-system { min-width: min(16rem, 72%); margin-left: 12px; font-size: 9px; letter-spacing: 0.075em; }
+  .loader-system { min-width: min(16rem, 70%); margin-left: 12px; font-size: 9px; letter-spacing: 0.075em; }
   .mini-table { gap: clamp(2px, 0.42vw, 3px); }
   .mcell { border-radius: 1.5px; }
   .loader-foot { font-size: 8px; letter-spacing: 0.035em; gap: 8px; }

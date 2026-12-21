@@ -77,17 +77,31 @@
     table.appendChild(note);
   }
 
-  // ── curved HUD lettering, built at the real viewport size ────────────────
+  // ── straight-rail HUD lettering, built at the real viewport size ─────────
   const svg = document.getElementById('loaderLines');
   let progressText = null;
   let progressPrefix = '';
   let lastFilled = 0;
   let lastPercent = -1;
 
-  // One broad quadratic arc, like the edge of a large-radius curved display.
-  // The top bows down toward the centre; the bottom is its quiet mirror.
-  function arcPath(W, edgeY, sag, dy = 0) {
-    return `M 0 ${(edgeY + dy).toFixed(1)} Q ${(W / 2).toFixed(1)} ${(edgeY + sag * 2 + dy).toFixed(1)} ${W.toFixed(1)} ${(edgeY + dy).toFixed(1)}`;
+  // A straight interface rule with a shallow chamfered centre bay, matching
+  // the reference's top / bottom rails. Every part is a straight line segment.
+  function steppedPath(W, outerY, innerY, dy = 0) {
+    const inset = Math.max(12, W * 0.0135);
+    const run = Math.abs(innerY - outerY);
+    const centre = W / 2;
+    const halfBay = W * 0.133;
+    const bayIn = centre - halfBay;
+    const bayOut = centre + halfBay;
+    const n = (value) => value.toFixed(1);
+    return [
+      `M ${n(inset)} ${n(outerY + dy)}`,
+      `L ${n(bayIn - run)} ${n(outerY + dy)}`,
+      `L ${n(bayIn)} ${n(innerY + dy)}`,
+      `L ${n(bayOut)} ${n(innerY + dy)}`,
+      `L ${n(bayOut + run)} ${n(outerY + dy)}`,
+      `L ${n(W - inset)} ${n(outerY + dy)}`,
+    ].join(' ');
   }
 
   const LEFT_WIDE = [
@@ -131,14 +145,13 @@
     const compact = W < 900;
     const narrow = W < 620;
     const terse = H < 720;
-    const topEdge = H * 0.04;
-    const topSag = Math.min(H * 0.105, W * 0.14);
-    const bottomEdge = H * 0.895;
-    const bottomSag = Math.min(H * 0.085, W * 0.09);
-    const topD = arcPath(W, topEdge, topSag);
-    const bottomD = arcPath(W, bottomEdge, bottomSag);
+    const topEdge = H * 0.052;
+    const bottomEdge = H * 0.925;
+    const step = Math.max(7, Math.min(16, H * 0.012));
+    const topD = steppedPath(W, topEdge, topEdge + step);
+    const bottomD = steppedPath(W, bottomEdge, bottomEdge - step);
     const topGap = Math.max(18, H * 0.019);
-    const topTextD = arcPath(W, topEdge, topSag, -topGap);
+    const topTextD = steppedPath(W, topEdge, topEdge + step, -topGap);
 
     const hudSize = Math.max(8, Math.min(10.5, W * 0.0066));
     const progressSize = Math.max(9, Math.min(13.5, W * 0.0084));
@@ -148,7 +161,7 @@
     const rowGap = Math.min(12.8, available * 0.16, Math.max(hudSize * 1.05, (available - startGap - hudSize * 1.3) / 3));
     const rowOffsets = [0, 1, 2, 3].map((index) => startGap + index * rowGap);
     const rowPaths = rowOffsets.map((offset, index) =>
-      `<path id="loaderRowPath${index}" d="${arcPath(W, bottomEdge, bottomSag, offset)}"/>`
+      `<path id="loaderRowPath${index}" d="${steppedPath(W, bottomEdge, bottomEdge - step, offset)}"/>`
     ).join('');
 
     const leftRows = terse ? LEFT_TERSE : (compact ? LEFT_COMPACT : LEFT_WIDE);
@@ -171,8 +184,8 @@
       `<path id="loaderTopTextPath" d="${topTextD}"/>` +
       rowPaths +
       `</defs>` +
-      `<path class="loader-contour" d="${topD}"/>` +
-      `<path class="loader-contour" d="${bottomD}"/>` +
+      `<path class="loader-rule" d="${topD}"/>` +
+      `<path class="loader-rule" d="${bottomD}"/>` +
       `<text class="loader-hud loader-progress" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="1.8%"><tspan id="loaderProgressText"></tspan></textPath></text>` +
       `<text class="loader-word" text-anchor="middle" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="50%">LOADING</textPath></text>` +
       leftText + rightText;
