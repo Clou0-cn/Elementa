@@ -142,7 +142,7 @@
 .stage-z { color: var(--ink-3); font-family: var(--font-sans); font-size: 10.5px; letter-spacing: 0.16em; }
 
 .stage-hint {
-  bottom: 126px;
+  bottom: 120px;
   color: #657b9b;
   font-family: var(--font-sans);
   font-size: 10.5px;
@@ -160,7 +160,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 11px;
+  gap: 6px 9px;
   width: max-content;
   max-width: calc(100% - 40px);
   pointer-events: none;
@@ -169,7 +169,7 @@
 .stage-shells-label {
   color: #53698b;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.12em;
@@ -177,22 +177,22 @@
 }
 .stage-shells .shell-chips {
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   pointer-events: none;
 }
 .stage-shells .shell-chip {
-  min-width: 44px;
-  min-height: 36px;
-  padding: 0 11px;
-  gap: 6px;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 8px;
+  gap: 4px;
   border-color: color-mix(in srgb, var(--fam-accent, #175cff) 40%, transparent);
   background: rgba(251, 253, 255, 0.82);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   pointer-events: auto;
 }
-.stage-shells .shell-chip i { font-size: 11px; letter-spacing: 0.06em; }
-.stage-shells .shell-chip b { font-size: 13px; font-weight: 600; }
+.stage-shells .shell-chip i { font-size: 10px; letter-spacing: 0.04em; }
+.stage-shells .shell-chip b { font-size: 11.5px; font-weight: 600; }
 .stage-shells .shell-chip[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
@@ -201,7 +201,7 @@
 .stage-shells .shell-chip[aria-pressed="true"] b { color: #fff; }
 .atom-stage.is-fallback + .stage-shells { bottom: 34px; }
 .atom-controls {
-  bottom: 66px;
+  bottom: 60px;
   gap: 3px;
   padding: 3px 7px;
   border: 1px solid rgba(20, 72, 160, 0.20);
@@ -257,7 +257,9 @@
     transform: none;
   }
   .stage-shells .shell-chips { pointer-events: auto; }
-  .stage-shells .shell-chip { min-height: 44px; }
+  .stage-shells .shell-chip { min-width: 36px; min-height: 40px; padding: 0 9px; gap: 5px; font-size: 11.5px; }
+  .stage-shells .shell-chip i { font-size: 10.5px; }
+  .stage-shells .shell-chip b { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
