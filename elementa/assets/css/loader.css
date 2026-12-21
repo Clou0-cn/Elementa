@@ -137,12 +137,20 @@ html.is-loading body { overflow: hidden; }
   background: var(--loader-blue);
 }
 .mcell.is-placeholder {
+  --hatch-step: clamp(4px, 0.34vw, 6px);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-color: transparent;
-  background: transparent;
-  color: rgba(35, 83, 177, 0.58);
+  overflow: hidden;
+  border-color: rgba(23, 92, 255, 0.54);
+  background-color: rgba(255, 255, 255, 0.18);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 calc(var(--hatch-step) - 1px),
+    rgba(23, 92, 255, 0.62) calc(var(--hatch-step) - 1px) var(--hatch-step)
+  );
+  color: rgba(66, 86, 122, 0.48);
   font-family: var(--loader-mono);
   font-size: clamp(6px, 0.55vw, 8.5px);
   line-height: 1;

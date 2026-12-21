@@ -128,25 +128,41 @@
     'ELECTRON FIELD ONLINE',
     'DESIGNED BY DEEPSEEK',
   ];
-  const LEFT_TERSE = [
-    '// FIELD NOTES',
-    '118 NODES / 7 PERIODS',
-    'ASSEMBLING MATTER...',
+  const LEFT_TINY = [
+    'TELEMETRY',
+    '118 NODES',
+    'SHELL SYNC',
+    'ASSEMBLING',
   ];
-  const RIGHT_TERSE = [
-    'ELEMENTA / ATLAS 118',
-    'H 1.008 >>> Og 295.216',
-    'DESIGNED BY DEEPSEEK',
+  const RIGHT_TINY = [
+    'ELEMENTA',
+    'H >>> Og',
+    '118 / 118',
+    'DEEPSEEK',
   ];
+
+  // Four captions become a two-by-two note: rows 1–2 form the first column,
+  // rows 3–4 sit right beside them as the second column.
+  function noteMarkup(side, rows) {
+    return rows.map((text, index) => {
+      const column = index < 2 ? 0 : 1;
+      const row = index % 2;
+      const signature = side === 'right' && index === 3 ? ' loader-signature' : '';
+      const anchor = side === 'right' ? ' text-anchor="end"' : '';
+      return `<text class="loader-hud loader-note${signature}"${anchor} data-side="${side}" data-col="${column}" data-row="${row}" aria-hidden="true">${text}</text>`;
+    }).join('');
+  }
 
   function buildCurves() {
     const W = Math.max(1, window.innerWidth);
     const H = Math.max(1, window.innerHeight);
-    const compact = W < 900;
+    const tiny = W < 740;
+    const compact = W < 1180;
     const narrow = W < 620;
-    const terse = H < 720;
     const topEdge = H * 0.052;
-    const bottomEdge = H * 0.925;
+    // Mirror of the top edge around the viewport's horizontal centre: this is
+    // what gives the compact stage equal breathing space above and below.
+    const bottomEdge = H * 0.948;
     const step = Math.max(7, Math.min(16, H * 0.012));
     const topD = steppedPath(W, topEdge, topEdge + step);
     const bottomD = steppedPath(W, bottomEdge, bottomEdge - step);
@@ -156,24 +172,14 @@
     const hudSize = Math.max(8, Math.min(10.5, W * 0.0066));
     const progressSize = Math.max(9, Math.min(13.5, W * 0.0084));
     const wordSize = Math.max(11, Math.min(38, W * 0.0236));
-    const available = H * 0.103;
-    const startGap = Math.min(15, Math.max(hudSize * 1.2, H * 0.014));
-    const rowGap = Math.min(12.8, available * 0.16, Math.max(hudSize * 1.05, (available - startGap - hudSize * 1.3) / 3));
-    const rowOffsets = [0, 1, 2, 3].map((index) => startGap + index * rowGap);
-    const rowPaths = rowOffsets.map((offset, index) =>
-      `<path id="loaderRowPath${index}" d="${steppedPath(W, bottomEdge, bottomEdge - step, offset)}"/>`
-    ).join('');
+    const available = H - bottomEdge;
+    const startGap = Math.min(15, Math.max(hudSize * 1.15, H * 0.013));
+    const rowGap = Math.min(14, Math.max(hudSize * 1.15, available - startGap - hudSize * 1.3));
+    const rowOffsets = [startGap, startGap + rowGap];
 
-    const leftRows = terse ? LEFT_TERSE : (compact ? LEFT_COMPACT : LEFT_WIDE);
-    const rightRows = terse ? RIGHT_TERSE : (compact ? RIGHT_COMPACT : RIGHT_WIDE);
-    const leftStart = compact ? '1.8%' : '1.45%';
-    const rightStart = compact ? '98.2%' : '98.55%';
-    const leftText = leftRows.map((text, index) =>
-      `<text class="loader-hud" aria-hidden="true"><textPath href="#loaderRowPath${index}" startOffset="${leftStart}">${text}</textPath></text>`
-    ).join('');
-    const rightText = rightRows.map((text, index) =>
-      `<text class="loader-hud${index === rightRows.length - 1 ? ' loader-signature' : ''}" text-anchor="end" aria-hidden="true"><textPath href="#loaderRowPath${index}" startOffset="${rightStart}">${text}</textPath></text>`
-    ).join('');
+    const leftRows = tiny ? LEFT_TINY : (compact ? LEFT_COMPACT : LEFT_WIDE);
+    const rightRows = tiny ? RIGHT_TINY : (compact ? RIGHT_COMPACT : RIGHT_WIDE);
+    const notes = noteMarkup('left', leftRows) + noteMarkup('right', rightRows);
 
     svg.style.setProperty('--loader-hud-size', `${hudSize.toFixed(2)}px`);
     svg.style.setProperty('--loader-progress-size', `${progressSize.toFixed(2)}px`);
@@ -182,13 +188,37 @@
     svg.innerHTML =
       `<defs>` +
       `<path id="loaderTopTextPath" d="${topTextD}"/>` +
-      rowPaths +
       `</defs>` +
       `<path class="loader-rule" d="${topD}"/>` +
       `<path class="loader-rule" d="${bottomD}"/>` +
       `<text class="loader-hud loader-progress" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="1.8%"><tspan id="loaderProgressText"></tspan></textPath></text>` +
       `<text class="loader-word" text-anchor="middle" aria-hidden="true"><textPath href="#loaderTopTextPath" startOffset="50%">LOADING</textPath></text>` +
-      leftText + rightText;
+      notes;
+
+    // Measure the actual monospaced text, then fit two readable columns inside
+    // each lower corner without guessing at character widths.
+    const noteNodes = Array.from(svg.querySelectorAll('.loader-note'));
+    const columnWidths = { left: [0, 0], right: [0, 0] };
+    for (const node of noteNodes) {
+      const side = node.dataset.side;
+      const column = Number(node.dataset.col);
+      columnWidths[side][column] = Math.max(columnWidths[side][column], node.getComputedTextLength());
+    }
+    const inset = Math.max(12, W * 0.0135);
+    const noteGap = tiny ? 7 : Math.max(12, Math.min(38, W * 0.022));
+    const edgePad = tiny ? 2 : Math.max(12, Math.min(24, W * 0.014));
+    const leftOrigin = inset + edgePad;
+    const rightOrigin = W - inset - edgePad;
+    for (const node of noteNodes) {
+      const side = node.dataset.side;
+      const column = Number(node.dataset.col);
+      const row = Number(node.dataset.row);
+      const x = side === 'left'
+        ? leftOrigin + (column === 0 ? 0 : columnWidths.left[0] + noteGap)
+        : rightOrigin - (column === 1 ? 0 : columnWidths.right[1] + noteGap);
+      node.setAttribute('x', x.toFixed(1));
+      node.setAttribute('y', (bottomEdge + rowOffsets[row]).toFixed(1));
+    }
 
     progressText = document.getElementById('loaderProgressText');
     progressPrefix = narrow ? '// LOAD: ' : '// PROGRESS: ';
