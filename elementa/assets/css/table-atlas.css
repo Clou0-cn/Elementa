@@ -17,18 +17,18 @@
 .atlas-lede { font-size: clamp(18px, 1.28vw, 21px); }
 .atlas-desc { max-width: 33rem; color: #4c6488; }
 
-/* Family palette: one controlled blue → indigo shift. Colour now lives in ink
-   and tiny stamps, not in ten competing card fills. */
-[data-family="alkali"]     { --fam-accent: #1453d8; --fam-ink: #1248bd; }
-[data-family="alkaline"]   { --fam-accent: #1976c9; --fam-ink: #1264ac; }
-[data-family="transition"] { --fam-accent: #4e67a8; --fam-ink: #425b98; }
-[data-family="post"]       { --fam-accent: #397f9f; --fam-ink: #2e708f; }
-[data-family="metalloid"]  { --fam-accent: #2b8795; --fam-ink: #247786; }
-[data-family="nonmetal"]   { --fam-accent: #187dc4; --fam-ink: #116cac; }
-[data-family="halogen"]    { --fam-accent: #3e70ce; --fam-ink: #315fc0; }
-[data-family="noble"]      { --fam-accent: #5647b6; --fam-ink: #473aa1; }
-[data-family="lanthanide"] { --fam-accent: #687ec1; --fam-ink: #5870af; }
-[data-family="actinide"]   { --fam-accent: #8a73b2; --fam-ink: #795fa3; }
+/* Family palette: deeper inks and fuller pastel paper for classroom projectors.
+   Every ink clears 6:1 on its own tile; the solid edge also clears 3:1. */
+[data-family="alkali"]     { --fam-accent: #124bd6; --fam-ink: #0b369d; }
+[data-family="alkaline"]   { --fam-accent: #0d73b8; --fam-ink: #07527f; }
+[data-family="transition"] { --fam-accent: #49629b; --fam-ink: #2c467d; }
+[data-family="post"]       { --fam-accent: #2a7d9a; --fam-ink: #17576d; }
+[data-family="metalloid"]  { --fam-accent: #1f8290; --fam-ink: #125c67; }
+[data-family="nonmetal"]   { --fam-accent: #1679bf; --fam-ink: #0b558f; }
+[data-family="halogen"]    { --fam-accent: #3467c7; --fam-ink: #21489b; }
+[data-family="noble"]      { --fam-accent: #5141ad; --fam-ink: #372989; }
+[data-family="lanthanide"] { --fam-accent: #5f77bb; --fam-ink: #3d528d; }
+[data-family="actinide"]   { --fam-accent: #7d62aa; --fam-ink: #5a4085; }
 [data-family="all"]        { --fam-accent: #175cff; --fam-ink: #174fbb; }
 
 /* A ruled index instead of a pill tray. */
@@ -50,7 +50,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #64799a;
+  color: #334e73;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.055em;
@@ -107,7 +107,7 @@
 }
 .search-icon { width: 15px; height: 15px; stroke-width: 1.55; opacity: 0.82; }
 .search-box input { font-size: 12px; letter-spacing: 0.035em; }
-.search-box input::placeholder { color: #6d82a1; }
+.search-box input::placeholder { color: #4e6688; opacity: 1; }
 .search-clear { width: 32px; height: 32px; border-radius: 2px; background: transparent; }
 .search-clear:hover { background: var(--cobalt); color: #fff; }
 
@@ -119,25 +119,26 @@
   text-transform: uppercase;
 }
 .result-status { color: var(--ink-2); }
-.table-hint { color: #7185a3; opacity: 0.8; }
+.table-hint { color: #526b8b; opacity: 1; }
 
 /* The lattice: porcelain chips, a fine drawn edge, and colour in the ink. */
 .periodic-sheet { --tile-gap: clamp(3px, 0.36vw, 6px); }
 .group-numbers { margin-bottom: 4px; }
 .group-numbers span {
-  color: #6b7f9d;
+  color: #405a7f;
   font-family: var(--font-sans);
-  font-size: 9.5px;
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.1em;
-  opacity: 0.78;
+  opacity: 1;
 }
 
 .element-tile {
   aspect-ratio: 1 / 0.85;
   padding-top: 7px;
-  border: 1px solid color-mix(in srgb, var(--fam-accent) 33%, transparent);
+  border: 1px solid var(--fam-accent);
   border-radius: 3px;
-  background-color: color-mix(in srgb, var(--fam-accent) 5%, #fbfdff);
+  background-color: color-mix(in srgb, var(--fam-accent) 13%, #fbfdff);
   background-image: none;
   color: var(--fam-ink);
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, opacity 220ms ease;
@@ -162,10 +163,10 @@
   top: 6px;
   left: 7px;
   color: var(--fam-ink);
-  font-size: 8.5px;
-  font-weight: 600;
+  font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.045em;
-  opacity: 0.72;
+  opacity: 1;
 }
 .tile-mass {
   top: 6px;
@@ -185,9 +186,9 @@
 }
 .tile-name {
   margin-top: 3px;
-  color: #405978;
-  font-size: clamp(9.5px, 0.70vw, 11.5px);
-  font-weight: 500;
+  color: #243c61;
+  font-size: clamp(10px, 0.72vw, 12px);
+  font-weight: 600;
   letter-spacing: 0.11em;
   text-indent: 0.11em;
   opacity: 1;
@@ -195,12 +196,13 @@
 
 .tile-placeholder {
   aspect-ratio: 1 / 0.85;
-  border: 1px dashed rgba(23, 92, 255, 0.26);
+  border: 1px dashed rgba(17, 66, 157, 0.50);
   border-radius: 3px;
-  color: #607594;
+  color: #405a7f;
   background: transparent;
   font-family: var(--font-sans);
-  font-size: 8px;
+  font-size: 9px;
+  font-weight: 600;
   letter-spacing: 0.06em;
 }
 
@@ -220,9 +222,9 @@
 .table-footnote {
   border-top: 1px solid rgba(20, 72, 160, 0.10);
   padding-top: 6px;
-  color: #6d819f;
+  color: #526987;
   font-family: var(--font-sans);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.05em;
 }
 
@@ -239,8 +241,10 @@
   .tile-name { font-size: clamp(9px, 0.66vw, 10.5px); }
 }
 @media (max-width: 1180px) {
-  .element-tile, .tile-placeholder { aspect-ratio: 1 / 0.98; }
-  .element-tile { padding-top: 9px; }
+  /* The narrow cells need more headroom now that order numbers are solid ink:
+     give the two-letter symbols their own band below the corner indices. */
+  .element-tile, .tile-placeholder { aspect-ratio: 1 / 1.12; }
+  .element-tile { padding-top: 15px; }
   .tile-symbol { font-size: 25px; }
   .tile-name { margin-top: 3px; font-size: 11px; }
   .tile-number { top: 7px; left: 7px; }

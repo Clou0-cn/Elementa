@@ -26,6 +26,9 @@
 </head>
 <body class="home">
   <a class="skip-link" href="#main">跳到主要内容</a>
+  <noscript>
+    <div class="runtime-noscript" role="alert"><strong>动效无法启动</strong><span>浏览器没有启用 JavaScript，Loading 动画、首页线场和交互都无法运行。请在浏览器设置中启用 JavaScript，然后刷新本页。</span></div>
+  </noscript>
 
   <!-- ── Loading：蓝色线稿上的周期表，从 H 逐格填充到 Og ───────────── -->
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="元素周期表正在依次填满，正在载入元素志">
@@ -126,6 +129,7 @@
 
   <script src="assets/js/elements-data.js"></script>
   <script src="assets/js/nav-memory.js"></script>
+  <script src="assets/js/runtime-check.js"></script>
   <script src="assets/js/home.js"></script>
   <script src="assets/js/loader.js"></script>
 </body>

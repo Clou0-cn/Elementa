@@ -218,12 +218,13 @@
       ctx.stroke();
     }
 
-    // Feather the top and bottom into the paper; the left fade lives in CSS.
+    // Feather both horizontal edges all the way to zero: the field must dissolve
+    // into paper at the ticker and above the headline, never show a cut line.
     ctx.globalCompositeOperation = 'destination-in';
     const fade = ctx.createLinearGradient(0, 0, 0, H);
-    fade.addColorStop(0, 'rgba(0,0,0,0.38)');
-    fade.addColorStop(0.10, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.74, 'rgba(0,0,0,1)');
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(0.12, 'rgba(0,0,0,1)');
+    fade.addColorStop(0.70, 'rgba(0,0,0,1)');
     fade.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, W, H);
@@ -240,7 +241,10 @@
   function stepField(dt) {
     const pointer = state.pointer;
     const frames = clamp(dt * 60, 0.25, 2.5);
-    const follow = 1 - Math.pow(0.90, frames);
+    // Snappier pointer tracking: 22% of the remaining distance per 60 Hz frame
+    // (was 10%). The force peak now lands under the hand instead of trailing it;
+    // the spring damping and rebound below stay unchanged.
+    const follow = 1 - Math.pow(0.78, frames);
     if (pointer.set) {
       pointer.sx += (pointer.x - pointer.sx) * follow;
       pointer.sy += (pointer.y - pointer.sy) * follow;
