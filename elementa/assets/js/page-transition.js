@@ -22,6 +22,7 @@
   const TTL = 15000;
   const ENTER_COVER = 930; // 720ms back card; front starts at 360ms, runs 560ms (+buffer)
   const MIN_TOTAL = 1720; // click -> exit may begin (loading card stays readable)
+  const CLOUD_OUT_MIN_TOTAL = 2600; // cloud exit: let the fully opaque white logo card settle as a loading page
   const EXIT_TOTAL = 920; // 680ms front; back starts at 300ms, runs 620ms
   const CLOUD_IN_COVER = 1110; // 780ms black sheet starts at 320ms; dotted edge fully exits with it
   const CLOUD_REVEAL_DELAY = 100;
@@ -310,7 +311,8 @@
     }
     waitForPage(() => {
       if (phase !== 'arriving') return;
-      const remaining = Math.max(0, MIN_TOTAL - (Date.now() - state.startedAt));
+      const minimum = kindOf(state) === 'cloud-out' ? CLOUD_OUT_MIN_TOTAL : MIN_TOTAL;
+      const remaining = Math.max(0, minimum - (Date.now() - state.startedAt));
       exitTimer = window.setTimeout(() => { exitTimer = 0; beginExit(); }, remaining);
     });
   }
@@ -319,6 +321,7 @@
     get phase() { return phase; },
     enterCover: ENTER_COVER,
     minTotal: MIN_TOTAL,
+    cloudOutMinTotal: CLOUD_OUT_MIN_TOTAL,
     exitTotal: EXIT_TOTAL,
     cloudInCover: CLOUD_IN_COVER,
     cloudRevealTotal: CLOUD_REVEAL_TOTAL,

@@ -90,7 +90,7 @@ html.pt-leaving .pt-card--pattern {
    the white sheet first and the striped sheet after it to the right. */
 .page-transition {
   --pt-slant: clamp(40px, 9vw, 156px);
-  --pt-ink-band: clamp(84px, 15vw, 252px);
+  --pt-ink-band: clamp(160px, 34vw, 600px);
   --pt-bleed: 16px;
   --pt-dot-gap: clamp(9px, 0.8vw, 13px);
   --pt-blue-width: calc(100vw + var(--pt-slant) + var(--pt-slant) + var(--pt-bleed) + var(--pt-bleed));
