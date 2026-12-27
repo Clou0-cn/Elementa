@@ -81,17 +81,17 @@ a { color: inherit; }
 /* The new black-hole emblem also sits quietly inside the red-box region of
    the cloud preparation screen. Nothing else in this prelude moves or dims. */
 .boot-logo {
-  position: absolute; z-index: 2; left: 33.66%; top: 74.38%;
-  width: clamp(120px, 9.4vw, 180px); height: auto; transform: translate(-50%, -50%);
+  --boot-logo-size: clamp(96px, 7vw, 126px);
+  --boot-logo-half: clamp(48px, 3.5vw, 63px);
+  position: absolute; z-index: 2; left: clamp(420px, calc(70px + 25.6vw), 498px);
+  top: auto; bottom: calc(230px - var(--boot-logo-half));
+  width: var(--boot-logo-size); height: auto; transform: translateX(-50%);
   color: #86d9ff; opacity: .86; pointer-events: none;
   filter: drop-shadow(0 0 14px rgba(82, 171, 255, .26));
 }
 .boot-logo .pt-logo__streams { opacity: .7; }
 .boot-logo .pt-logo__shuttle { fill: #a8e9ff; opacity: .92; }
 .boot-logo .pt-logo__dust { fill: #9bdfff; opacity: .46; }
-@media (max-width: 1500px) and (min-width: 801px) {
-  .boot-logo { top: 72.8%; width: 112px; }
-}
 .boot-copy { position: absolute; left: 56px; bottom: 112px; width: min(650px, calc(100vw - 112px)); }
 .boot-kicker { display: flex; align-items: center; gap: 11px; margin: 0 0 16px; color: var(--accent); font: 400 12.5px/1 var(--latin); letter-spacing: .16em; }
 .boot-kicker span:nth-child(2) { color: var(--muted); opacity: .6; }
@@ -365,7 +365,7 @@ a { color: inherit; }
   .boot-mode { display: none; }
   .boot-head .brand-title, .boot-head .brand-slash { display: none; }
   .boot-center { top: 39%; width: min(260px, 70vw); left: 52%; }
-  .boot-logo { left: 73%; top: 30%; width: 110px; opacity: .8; }
+  .boot-logo { left: 73%; top: 30%; bottom: auto; width: 88px; transform: translate(-50%, -50%); opacity: .8; }
   .boot-symbol { font-size: 180px; }
   .boot-copy { left: 24px; bottom: 84px; width: calc(100vw - 48px); }
   .boot-copy h1 { font-size: 32px; }

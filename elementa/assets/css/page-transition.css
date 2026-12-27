@@ -83,7 +83,7 @@ html.pt-leaving .pt-card--pattern {
 
 .pt-loader {
   display: block;
-  width: clamp(190px, 25vw, 430px);
+  width: clamp(160px, 20vw, 340px);
   height: auto;
   overflow: visible;
   color: #a9b8ff;
@@ -213,7 +213,7 @@ html.pt-leaving .pt-card--pattern {
 
 @media (max-width: 760px) {
   .pt-card { top: 5px; bottom: -6px; border-radius: 22px; }
-  .pt-loader { width: clamp(185px, 54vw, 260px); }
+  .pt-loader { width: clamp(160px, 42vw, 216px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
