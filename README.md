@@ -1,5 +1,7 @@
 # ELEMENTA · 元素志
 
+**简体中文** · [English](README.en.md)
+
 > **万物，各归其位。**　*Everything, in its element.*
 
 一个纯静态的元素可视化作业网站：从氢到气奥的 **118 种元素**，一张可交互的元素周期表、一间 3D 原子档案室，以及可以亲手旋转的电子概率云。
@@ -68,3 +70,4 @@ elementa/                      网站本体，也是 GitHub Pages 的发布目�
 - 主页线场参考了 [Antoine Wodniack 的个人网站](https://wodniack.dev/) 的流场与指针交互思路，为本站用 Canvas 2D 独立重写，未复制其源码或素材。
 - 元素数据参考 PubChem；3D 原子模型是玻尔式教学示意；电子概率云采用氢样波函数 + Slater 有效核电荷近似，**不是从头计算的精确多电子量子模型**。
 - Three.js 等第三方组件及其许可证保留在对应目录中；`frontend-design` 技能的来源与许可见其 [NOTICE](.dsh/skills/frontend-design/NOTICE.md)。
+- 电子概率云页的视觉方向与交互研究学习了 [Nazat02/Quantum-Atom-2.0](https://github.com/Nazat02/Quantum-Atom-2.0)；未复制其源码、着色器、数据表、图片或 UI，本站页面为独立实现；其自定义许可证也不应被描述为开源。
