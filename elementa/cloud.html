@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ELEMENTA 电子概率云：从氢样波函数 |ψ|² 采样，在黑色星空里旋转、缩放，查看任意元素的单个轨道或全部已占轨道叠加。">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#02050A">
+  <title>电子概率云 — 元素志 ELEMENTA</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/cloud.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var z = Math.min(118, Math.max(1, parseInt(new URLSearchParams(location.search).get('z'), 10) || 6));
+        root.style.setProperty('--boot-z', z);
+      } catch (error) {}
+    })();
+  </script>
+</head>
+<body class="cloud-page cloud-loading">
+  <div class="cloud-boot" id="cloudBoot" role="status" aria-live="polite">
+    <header class="boot-head">
+      <div class="brandline" aria-label="ELEMENTA 元素志">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong>ELEMENTA</strong><span class="brand-slash">/</span><span class="brand-title">电子概率云</span>
+      </div>
+      <span class="boot-mode">独立电子模型 · v1</span>
+    </header>
+    <div class="boot-center" aria-hidden="true">
+      <span class="boot-symbol" id="bootSymbol">Fe</span>
+      <span class="boot-ring r1"></span><span class="boot-ring r2"></span><span class="boot-ring r3"></span>
+      <span class="boot-seed"></span>
+    </div>
+    <div class="boot-copy">
+      <p class="boot-kicker"><span id="bootZ">Z = 26</span><span aria-hidden="true">·</span><span id="bootEn">IRON</span></p>
+      <h1>正在制备电子云</h1>
+      <p class="boot-status" id="bootStatus">读取电子排布…</p>
+      <div class="boot-progress" id="bootProgress" role="progressbar" aria-label="电子云制备进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bootBar"></i></div>
+      <div class="boot-meta"><span id="bootDetail">等待第一帧</span><b id="bootPercent">0%</b></div>
+    </div>
+    <p class="boot-foot">氢样轨道近似 · 概率密度 |ψ|² 采样 · WebGL 点云</p>
+  </div>
+
+  <div class="cloud-app" id="cloudApp">
+    <div class="ambient" aria-hidden="true"></div>
+    <header class="masthead">
+      <a class="brandline brand-link" href="index.html?skipintro=1" aria-label="返回 ELEMENTA 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong>ELEMENTA</strong><span class="brand-slash">/</span><span class="brand-title">电子概率云</span>
+      </a>
+      <a class="back" id="backToAtom" href="element.html?z=26"><span aria-hidden="true">←</span> 返回<span id="backName">铁</span>原子模型</a>
+    </header>
+
+    <button class="drawer-tab" id="drawerTab" type="button" aria-controls="elementDrawer" aria-expanded="false" aria-label="展开元素选择栏">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h12"/></svg>
+      <span>选择原子</span>
+    </button>
+
+    <aside class="element-drawer" id="elementDrawer" aria-label="选择原子" aria-hidden="true">
+      <div class="drawer-head">
+        <div><span class="drawer-kicker">元素目录</span><strong>选择一颗原子</strong></div>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="收起元素选择栏">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+      <label class="search-wrap" for="elementSearch">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.3"/><path d="m12.6 12.6 4 4"/></svg>
+        <input id="elementSearch" type="search" placeholder="搜索符号、名称或原子序数" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="drawer-count"><span id="drawerCount">118 种元素</span><span>按原子序数排列</span></div>
+      <div class="element-grid" id="elementGrid" role="group" aria-label="元素列表"></div>
+      <p class="drawer-empty" id="drawerEmpty" hidden>没有匹配的元素。试试「Fe」「铁」或「26」。</p>
+      <p class="drawer-foot">选择后电子云会立即重算；收起侧栏，模型回到右侧视野。</p>
+    </aside>
+
+    <main class="cloud-main">
+      <div class="field" id="cloudField">
+        <svg class="reticle" id="reticle" viewBox="0 0 720 720" aria-hidden="true">
+          <circle cx="360" cy="360" r="310"/>
+          <circle cx="360" cy="360" r="240" class="inner"/>
+          <g class="ticks"><path d="M360 20v16M360 684v16M20 360h16M684 360h16M119 119l12 12M589 589l12 12M589 131l12-12M119 589l12-12"/></g>
+          <path class="axis" d="M50 360h620M360 50v620"/>
+        </svg>
+        <canvas id="cloudCanvas" tabindex="0" role="application" aria-roledescription="可旋转、可缩放的三维电子概率云" aria-label="电子概率云点阵模型" aria-describedby="gestureHelp modelNote">你的浏览器无法显示电子概率云模型。</canvas>
+        <span class="nucleus" id="nucleus" aria-hidden="true"></span>
+        <span class="radius-note" id="radiusNote" aria-hidden="true"></span>
+        <div class="cloud-busy" id="cloudBusy" role="status" aria-live="polite" hidden>正在重算概率云…</div>
+        <div class="cloud-unavailable" id="cloudUnavailable" hidden>
+          <strong>这台设备无法启用 WebGL 点云</strong>
+          <p>电子云图暂时无法绘制；元素介绍和轨道读数仍可使用。可尝试开启浏览器硬件加速，或换用支持 WebGL 的浏览器。</p>
+        </div>
+      </div>
+
+      <aside class="info-panel" id="infoPanel">
+        <section class="atom-summary" aria-labelledby="infoName">
+          <div class="summary-top"><span>原子序数 <b id="infoZ">26</b></span><span class="family-chip" id="infoFamily">过渡金属</span></div>
+          <div class="summary-name">
+            <span class="summary-symbol" id="infoSymbol" aria-hidden="true">Fe</span>
+            <div><h1 id="infoName">铁</h1><p id="infoEn">Iron</p></div>
+            <span class="predicted-tag" id="infoPredicted" hidden>排布为理论预测</span>
+          </div>
+          <p class="summary-copy" id="infoCopy">铁原子有 26 个电子，分布在 4 个电子层中。电子没有固定轨迹；光点越密，表示在该处发现电子的概率越高。</p>
+          <div class="summary-config"><span>基态电子排布</span><code id="infoConfig">[Ar] 3d<sup>6</sup> 4s<sup>2</sup></code></div>
+        </section>
+
+        <section class="orbital-info" aria-labelledby="orbitalTitle">
+          <div class="panel-head"><h2 id="orbitalTitle">电子云显示</h2><span class="mode-readout" id="modeReadout">全部轨道叠加</span></div>
+          <div class="scope-switch" role="group" aria-label="观测范围">
+            <button type="button" data-mode="single" aria-pressed="true">单个轨道</button>
+            <button type="button" data-mode="all" aria-pressed="false">全部轨道</button>
+          </div>
+          <div class="subhead"><span>占据亚层</span><small id="occupiedHint">点一个亚层，单独看它的形状</small></div>
+          <div class="subshell-chips" id="subshellChips" role="group" aria-label="占据亚层"></div>
+          <div class="orientation-wrap" id="orientationWrap" hidden>
+            <div class="subhead"><span>空间取向</span><small>实球谐函数 · 点击切换</small></div>
+            <div class="orientation-chips" id="orientationChips" role="group" aria-label="轨道空间取向"></div>
+          </div>
+          <div class="orbital-name">
+            <span class="mini-orbital" id="miniOrbital" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <div><strong id="orbitalLabel">全部已占轨道</strong><small id="orbitalNote">7 个亚层 · 26 个电子</small></div>
+          </div>
+          <div class="phase-legend" id="phaseLegend" hidden><span><i class="dot plus"></i>波函数相位 +ψ</span><span><i class="dot minus"></i>相位 −ψ</span><span class="phase-tip">概率密度不含正负号</span></div>
+          <p class="model-note" id="modelNote">氢样波函数近似：径向分布 r²|Rₙₗ|²，有效核电荷 Z<sub>eff</sub> 由 Slater 规则估算。全部轨道模式按电子占据数加权求和。</p>
+        </section>
+      </aside>
+
+      <footer class="instrument">
+        <div class="numbers" id="numbersReadout">
+          <div><span>电子总数</span><b><i>N</i> = 26</b></div>
+          <div><span>占据亚层</span><b><i>7</i></b></div>
+          <div><span>概率采样点</span><b><i>420,000</i></b></div>
+        </div>
+        <div class="density-key">
+          <span class="density-gradient"></span>
+          <div><strong id="densityFormula">点密度 ∝ Σ<sub>i</sub> |ψ<sub>i</sub>|²</strong><small id="densityCaption">越亮，越可能在这里发现电子</small></div>
+        </div>
+        <div class="view-tools">
+          <button class="spin-toggle" id="spinToggle" type="button" aria-pressed="true" title="暂停或继续自动旋转">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.35 5.65M20 4v7h-7"/></svg><span>自动旋转</span>
+          </button>
+          <span class="tool-divider" aria-hidden="true"></span>
+          <button class="round-tool" id="zoomOut" type="button" aria-label="缩小电子云视野" title="缩小">−</button>
+          <output class="zoom-readout" id="zoomReadout" aria-label="当前缩放倍数">×1.0</output>
+          <button class="round-tool" id="zoomIn" type="button" aria-label="放大电子云视野" title="放大">+</button>
+          <button class="round-tool reset-tool" id="resetView" type="button" aria-label="回到整体视图" title="回到整体视图（双击画布）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <span class="gesture" id="gestureHelp">拖动旋转 · 滚轮缩放</span>
+        </div>
+      </footer>
+    </main>
+
+    <noscript><div class="cloud-noscript"><strong>电子云需要 JavaScript</strong><span>概率采样、GPU 点云和交互都无法运行。请在浏览器中启用 JavaScript 后刷新本页。</span></div></noscript>
+    <div class="grain" aria-hidden="true"></div>
+  </div>
+
+  <script src="assets/js/elements-data.js"></script>
+  <script src="assets/js/cloud-model.js"></script>
+  <script src="assets/js/cloud.js"></script>
+</body>
+</html>

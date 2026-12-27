@@ -280,8 +280,8 @@
     ['/assets/js/page-transition.js', 10290],
     ['/assets/js/home.js', 14933],
     ['/assets/js/runtime-check.js', 8418],
-    ['/assets/fonts/elementa-serif.woff2', 228344],
-    ['/assets/fonts/elementa-sans.woff2', 175236],
+    ['/assets/fonts/elementa-serif.woff2', 240704],
+    ['/assets/fonts/elementa-sans.woff2', 184604],
   ];
   const TOTAL_WEIGHT = INDEX_WEIGHT + LOADER_WEIGHT + RESOURCE_WEIGHTS.reduce((sum, item) => sum + item[1], 0);
   // Every synchronous stylesheet and script above this point has necessarily

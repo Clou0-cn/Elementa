@@ -64,6 +64,11 @@
     return `<button class="shell-chip" type="button" data-shell="${index}" aria-pressed="false" aria-label="${name} 层，${count} 个电子"><i>${name}</i><b>${count}</b></button>`;
   }).join('');
   $('stageZ').textContent = `Z = ${String(el.z).padStart(2, '0')}`;
+  const cloudEntry = $('cloudEntry');
+  if (cloudEntry) {
+    cloudEntry.href = `cloud.html?z=${el.z}`;
+    cloudEntry.setAttribute('aria-label', `打开${el.nameZh}的电子概率云模拟`);
+  }
 
   const stage = $('atomStage');
   const canvas = $('atomCanvas');
