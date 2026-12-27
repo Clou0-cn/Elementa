@@ -239,15 +239,22 @@
 }
 
 .field {
-  position: absolute;
+  /* Overscan the viewport on both sides. The lines continue under the opaque
+     masthead / ticker and below the bottom edge, so there is no exposed field
+     boundary to hide with transparency. The feather only softens the extreme
+     off-screen ends and the last few pixels at the viewport floor. */
+  --field-bleed-top: clamp(56px, 8svh, 96px);
+  --field-bleed-bottom: clamp(64px, 10svh, 124px);
+  position: fixed;
   z-index: 0;
-  top: 0;
+  top: calc(-1 * var(--field-bleed-top));
   left: 0;
   width: 100%;
-  height: min(71%, 650px);
+  height: calc(100svh + var(--field-bleed-top) + var(--field-bleed-bottom));
   pointer-events: none;
-  /* Belt-and-braces vertical feather: even if a canvas compositor drops the
-     alpha gradient, the whole field still dissolves before the page rails. */
+  /* The gradient and this CSS mask run past the visible top; below the ticker
+     they are at full strength. At the very bottom they finish outside the
+     viewport, with only a soft tail visible behind the headline. */
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 88%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 88%, transparent 100%);
 }
@@ -457,7 +464,7 @@ html.is-loading .ticker-track { animation-play-state: paused; }
   .about-trigger { min-height: 44px; padding: 0 12px; font-size: 12px; }
   .ticker { height: 32px; line-height: 32px; }
   .hero { height: auto; min-height: calc(100svh - 96px); max-height: none; padding: 24px var(--pad) 22px; display: flex; flex-direction: column; }
-  .field { position: relative; order: 2; width: calc(100% + 2 * var(--pad)); height: 278px; margin: 4px calc(-1 * var(--pad)) 0; }
+  .field { position: relative; top: auto; left: auto; order: 2; width: calc(100% + 2 * var(--pad)); height: 278px; margin: 4px calc(-1 * var(--pad)) 0; }
   #field { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.80) 13%, #000 42%); mask-image: linear-gradient(90deg, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.80) 13%, #000 42%); }
   .hero-copy { position: relative; top: auto; left: auto; order: 1; width: 100%; max-width: 34rem; }
   .lede { font-size: 29px; margin-bottom: 11px; }
@@ -497,7 +504,6 @@ html.is-loading .ticker-track { animation-play-state: paused; }
 @media (max-height: 760px) and (min-width: 761px) {
   .hero-copy { top: 30px; }
   .hero-actions { margin-top: 22px; }
-  .field { height: 66%; }
   .title-lockup { bottom: 58px; --title-size: clamp(72px, 10.9vw, 154px); }
 }
 
