@@ -275,7 +275,7 @@
     ['/assets/css/page-transition.css', 15957],
     ['/assets/css/loader.css', 6724],
     ['/assets/css/home.css', 17765],
-    ['/assets/js/elements-data.js', 27931],
+    ['/assets/js/elements-data.js', 27932],
     ['/assets/js/nav-memory.js', 1591],
     ['/assets/js/page-transition.js', 14713],
     ['/assets/js/home.js', 14933],
