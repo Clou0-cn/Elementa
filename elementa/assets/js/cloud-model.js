@@ -237,28 +237,6 @@
       const orient = sub.orientations.find((o) => o.m === chosen.m && o.mult > 0) || sub.orientations.find((o) => o.mult > 0);
       return [{ n: sub.n, l: sub.l, m: orient.m, zeff: sub.zeff, spherical: false, count: budget, weight: 1, label: sub.label, kind: 'single', subshell: sub, orient }];
     }
-    if (mode === 'all') {
-      // "All orbitals" presents every occupied spatial orbital once. Each is
-      // sampled from its own |ψ|², then given a modest display brightness
-      // compensation by radial scale so outer valence lobes and compact inner
-      // shells can be read together. This is a display choice, not a claim
-      // about relative photoionisation cross-sections or peak densities.
-      const reference = preferredSubshell(subshells).rmsA0;
-      const list = [];
-      for (const sub of subshells) {
-        const mean = radialTable(sub.n, sub.l).meanRho * sub.n / (2 * sub.zeff);
-        for (const orient of sub.orientations) if (orient.mult > 0) {
-          list.push({
-            n: sub.n, l: sub.l, m: orient.m, zeff: sub.zeff, spherical: false,
-            weight: 1, label: sub.label, kind: 'orbital', subshell: sub, orient, mult: orient.mult,
-            meanRadiusA0: mean, boost: mean <= reference ? Math.pow(mean / reference, 1.5) : .22,
-          });
-        }
-      }
-      const each = Math.floor(budget / list.length), remainder = budget - each * list.length;
-      list.forEach((task, index) => { task.count = each + (index < remainder ? 1 : 0); });
-      return list;
-    }
     const tasks = [];
     for (const sub of subshells) {
       const capacity = sub.count === 2 * (2 * sub.l + 1);

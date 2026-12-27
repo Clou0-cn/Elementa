@@ -32,7 +32,8 @@
   let initialZ = parseInt(params.get('z'), 10);
   if (!Number.isInteger(initialZ) || initialZ < 1 || initialZ > 118) initialZ = 6;
   const requestedMode = params.get('mode');
-  const initialMode = requestedMode === 'all' ? 'all' : requestedMode === 'density' ? 'density' : 'single';
+  // `all` is kept as a legacy URL alias for the full-electron-density view.
+  const initialMode = requestedMode === 'density' || requestedMode === 'all' ? 'density' : 'single';
   const initialSub = params.get('sub');
   const initialM = params.has('m') ? Number(params.get('m')) : null;
 
@@ -53,12 +54,12 @@
   const lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
   const budgets = {
     single: coarse ? (lowPower ? 65000 : 86000) : (lowPower ? 100000 : 150000),
-    all: coarse ? (lowPower ? 125000 : 170000) : (lowPower ? 240000 : 420000),
+    density: coarse ? (lowPower ? 125000 : 170000) : (lowPower ? 240000 : 420000),
   };
   function effectiveBudget(mode, z) {
     if (mode === 'single') return budgets.single;
     const perElectron = coarse ? 9000 : 18000;
-    return Math.min(budgets.all, Math.max(budgets.single, z * perElectron));
+    return Math.min(budgets.density, Math.max(budgets.single, z * perElectron));
   }
 
   function superscriptConfig(raw) {
@@ -142,7 +143,7 @@
     const el = state.el;
     document.title = `${el.nameZh} ${el.symbol} 的电子概率云 — 元素志 ELEMENTA`;
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', `${el.nameZh}（${el.symbol}）的电子概率云：从氢样波函数的概率密度中采样，旋转、深度缩放，并切换单个轨道、全部已占轨道或总电子密度。`);
+    if (meta) meta.setAttribute('content', `${el.nameZh}（${el.symbol}）的电子概率云：从氢样波函数的概率密度中采样，旋转、深度缩放，并切换单个轨道概率云或原子电子密度。`);
     $('backToAtom').href = `element.html?z=${el.z}`;
     $('backName').textContent = el.nameZh;
     $('infoZ').textContent = String(el.z);
@@ -205,6 +206,8 @@
     mini.classList.toggle('is-p', state.mode === 'single' && sub.l === 1);
     mini.style.setProperty('--l-accent', style.dot);
     const phase = $('phaseLegend');
+    $('singleControls').hidden = state.mode !== 'single';
+    $('densityExplanation').hidden = state.mode === 'single';
     if (state.mode === 'single') {
       $('modeReadout').textContent = `${sub.label} · ${orient.label}`;
       $('occupiedHint').textContent = '点击切换要观察的亚层';
@@ -218,23 +221,11 @@
         : `点密度 ∝ |ψ<sub>${sub.n}${sub.letter}, ${orient.label.replace(/^[spdf]_/, '')}</sub>|²`;
       $('densityCaption').textContent = '单个实轨道 · 越亮，越可能在这里发现电子';
       $('numbersReadout').innerHTML = `<div><span>主量子数</span><b><i>n</i> = ${sub.n}</b></div><div><span>角量子数</span><b><i>ℓ</i> = ${sub.l}</b></div><div><span>空间取向</span><b>${sub.letter}<sub>${orient.label.replace(/^[spdf]_/, '')}</sub></b></div>`;
-    } else if (state.mode === 'all') {
-      $('modeReadout').textContent = '全部轨道 · 各自呈现';
-      $('occupiedHint').textContent = '点一个亚层，单独看它的形状';
-      $('orbitalLabel').textContent = '全部已占轨道';
-      $('orbitalNote').textContent = `${state.tasks.length} 个空间轨道 · 每个单独呈现 · 亮度按尺度作展示补偿`;
-      phase.hidden = false;
-      $('densityFormula').textContent = '每个已占空间轨道分别显示 · 非总密度叠加';
-      $('densityCaption').textContent = '外价层更醒目，便于看清形状；亮度不代表轨道之间的真实相对强度';
-      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>空间轨道</span><b><i>${state.tasks.length}</i></b></div><div><span>概率采样点</span><b><i>${Number(plannedCount || 0).toLocaleString('en-US')}</i></b></div>`;
     } else {
-      $('modeReadout').textContent = '总电子密度';
-      $('occupiedHint').textContent = '点一个亚层，单独看它的形状';
-      $('orbitalLabel').textContent = '总电子密度';
-      $('orbitalNote').textContent = `${state.conf.length} 个亚层 · ${state.z} 个电子 · 所有轨道按占据数加权求和`;
+      $('modeReadout').textContent = '整体视图';
       phase.hidden = true;
-      $('densityFormula').innerHTML = '点密度 ∝ Σ<sub>i</sub> |ψ<sub>i</sub>|²';
-      $('densityCaption').textContent = '真实相对权重：越亮越可能找到电子。闭合内壳近似球对称，所以重元素的整体密度近似球形。';
+      $('densityFormula').textContent = '所有电子的概率合计';
+      $('densityCaption').textContent = '越亮，越可能在这里找到电子';
       $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div><div><span>概率采样点</span><b><i>${Number(plannedCount || 0).toLocaleString('en-US')}</i></b></div>`;
     }
   }
@@ -311,7 +302,7 @@
         out[b] = x; out[b + 1] = y; out[b + 2] = z;
         out[b + 3] = color[0]; out[b + 4] = color[1]; out[b + 5] = color[2];
         out[b + 6] = baseSize * (single ? .62 + r1 * .76 : .58 + r1 * .68);
-        out[b + 7] = (single ? .82 + r2 * .42 : .78 + r2 * .54) * (task.kind === 'full' ? .84 : 1) * (task.boost || 1);
+        out[b + 7] = (single ? .82 + r2 * .42 : .78 + r2 * .54) * (task.kind === 'full' ? .84 : 1);
         index++;
       }
       const mean = model.radialTable(task.n, task.l).meanRho * task.n / (2 * task.zeff);
@@ -319,12 +310,7 @@
       if (onProgress) await onProgress(index, total, task);
       if (token !== activeToken) return null;
     }
-    let fitMean = weightedMean / weights;
-    if (state.mode === 'all') {
-      const pref = model.preferredSubshell(state.conf);
-      fitMean = model.radialTable(pref.n, pref.l).meanRho * pref.n / (2 * pref.zeff);
-    }
-    return { array: out, count: index, tasks, budget: total, meanRadiusA0: fitMean, seed };
+    return { array: out, count: index, tasks, budget: total, meanRadiusA0: weightedMean / weights, seed };
   }
 
   /* ── WebGL renderer ────────────────────────────────────────────────── */
@@ -578,12 +564,11 @@
   function applyAndRender() {
     const c = baseCenter();
     const centerX = c.x, centerY = c.y;
-    const allAlpha = Math.min(coarse ? .49 : .55, .24 + .009 * (state.tasks.length - 1));
     const view = {
       width: cssW, height: cssH, dpr, centerX, centerY, baseScale, zoom, matrix: qMatrix(currentQ),
       dot: 4.1,
-      alpha: state.mode === 'single' ? 0.24 : state.mode === 'all' ? allAlpha : (coarse ? 0.145 : 0.14),
-      glow: state.mode === 'single' ? 0.0055 : state.mode === 'all' ? Math.min(.007, .0055 + (allAlpha - .24) * .006) : 0.003,
+      alpha: state.mode === 'single' ? 0.24 : (coarse ? 0.145 : 0.14),
+      glow: state.mode === 'single' ? 0.0055 : 0.003,
       atten: -0.55,
     };
     if (renderer) renderer.render(view);
@@ -752,10 +737,7 @@
       const orient = currentOrientation();
       $('numbersReadout').innerHTML = `<div><span>主量子数</span><b><i>n</i> = ${s.n}</b></div><div><span>角量子数</span><b><i>ℓ</i> = ${s.l}</b></div><div><span>${s.l === 0 ? '轨道形状' : '空间取向'}</span><b>${s.l === 0 ? '球形对称' : `${s.label[1]}<sub>${orient.label.replace(/^[spdf]_/, '')}</sub>`}</b></div>`;
     } else {
-      const second = state.mode === 'all'
-        ? `<div><span>空间轨道</span><b><i>${state.tasks.length}</i></b></div>`
-        : `<div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div>`;
-      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div>${second}<div><span>概率采样点</span><b><i>${item.count.toLocaleString('en-US')}</i></b></div>`;
+      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div><div><span>概率采样点</span><b><i>${item.count.toLocaleString('en-US')}</i></b></div>`;
     }
   }
 
@@ -792,7 +774,7 @@
     setSpin(autoSpin);
     setBoot(4, '读取电子排布…', `${state.el.config} · ${state.conf.length} 个占据亚层`);
     await raf();
-    setBoot(11, '应用 Slater 屏蔽规则…', `有效核电荷 Z_eff · ${state.mode === 'single' ? state.subshell + ' 单轨道' : state.mode === 'all' ? '全部已占空间轨道' : '总电子密度'}`);
+    setBoot(11, '应用 Slater 屏蔽规则…', `有效核电荷 Z_eff · ${state.mode === 'single' ? state.subshell + ' 单轨道' : '原子电子密度'}`);
     await raf();
     setBoot(18, '构造径向概率分布 r²|Rₙₗ|²…', '氢样波函数 · 实球谐函数');
     await raf();
@@ -821,10 +803,11 @@
   if (initialM !== null && Number.isFinite(initialM)) state.m = initialM;
   state.mode = initialMode;
   resolveChoices(state.subshell, state.m);
-  // In all-orbits mode the stored subshell/m still remember a sensible default
-  // for the single-orbits switch.
+  // Keep a sensible subshell/orientation selected for switching back from
+  // the whole-atom density view to a single orbital.
   state.subshell = state.subshell || state.conf[0].label;
   state.m = state.m === null ? model.preferredOrientation(currentSubshell()) : state.m;
+  if (requestedMode === 'all') syncUrl();
   buildElementGrid();
   updateStaticUI();
   updateOrbitalUI(state.tasks.reduce((s, t) => s + t.count, 0));

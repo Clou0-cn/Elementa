@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ELEMENTA 电子概率云：从氢样波函数 |ψ|² 采样，在黑色星空里旋转、缩放，查看任意元素的单个轨道、全部已占轨道与总电子密度。">
+  <meta name="description" content="ELEMENTA 电子概率云：从氢样波函数 |ψ|² 采样，在黑色星空里旋转、缩放，查看任意元素的单个轨道概率云或原子电子密度。">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#02050A">
   <title>电子概率云 — 元素志 ELEMENTA</title>
@@ -188,24 +188,31 @@
         </section>
 
         <section class="orbital-info" aria-labelledby="orbitalTitle">
-          <div class="panel-head"><h2 id="orbitalTitle">电子云显示</h2><span class="mode-readout" id="modeReadout">单个轨道</span></div>
+          <div class="panel-head"><h2 id="orbitalTitle">电子云显示</h2><span class="mode-readout" id="modeReadout">单个轨道概率云</span></div>
           <div class="scope-switch" role="group" aria-label="观测范围">
-            <button type="button" data-mode="single" aria-pressed="true">单个轨道</button>
-            <button type="button" data-mode="all" aria-pressed="false">全部轨道</button>
-            <button type="button" data-mode="density" aria-pressed="false">总密度</button>
+            <button type="button" data-mode="single" aria-pressed="true">单个轨道概率云</button>
+            <button type="button" data-mode="density" aria-pressed="false">原子电子密度</button>
           </div>
-          <div class="subhead"><span>占据亚层</span><small id="occupiedHint">点一个亚层，单独看它的形状</small></div>
-          <div class="subshell-chips" id="subshellChips" role="group" aria-label="占据亚层"></div>
-          <div class="orientation-wrap" id="orientationWrap" hidden>
-            <div class="subhead"><span>空间取向</span><small>实球谐函数 · 点击切换</small></div>
-            <div class="orientation-chips" id="orientationChips" role="group" aria-label="轨道空间取向"></div>
+          <div class="single-controls" id="singleControls">
+            <div class="subhead"><span>占据亚层</span><small id="occupiedHint">点一个亚层，单独看它的形状</small></div>
+            <div class="subshell-chips" id="subshellChips" role="group" aria-label="占据亚层"></div>
+            <div class="orientation-wrap" id="orientationWrap" hidden>
+              <div class="subhead"><span>空间取向</span><small>实球谐函数 · 点击切换</small></div>
+              <div class="orientation-chips" id="orientationChips" role="group" aria-label="轨道空间取向"></div>
+            </div>
+            <div class="orbital-name">
+              <span class="mini-orbital" id="miniOrbital" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div><strong id="orbitalLabel">单个轨道概率云</strong><small id="orbitalNote">选择亚层与空间取向</small></div>
+            </div>
+            <div class="phase-legend" id="phaseLegend" hidden><span><i class="dot plus"></i>波函数相位 +ψ</span><span><i class="dot minus"></i>相位 −ψ</span><span class="phase-tip">概率密度不含正负号</span></div>
+            <p class="model-note" id="modelNote">氢样波函数近似：径向分布 r²|Rₙₗ|²，有效核电荷 Z<sub>eff</sub> 由 Slater 规则估算。</p>
           </div>
-          <div class="orbital-name">
-            <span class="mini-orbital" id="miniOrbital" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <div><strong id="orbitalLabel">单个轨道</strong><small id="orbitalNote">选择亚层与空间取向</small></div>
+          <div class="density-explanation" id="densityExplanation" hidden>
+            <p><strong>原子电子密度</strong>是原子中所有电子的概率分布之和，描述电子在空间各处出现的可能性，用以描述整个原子，而非某一个轨道。</p>
+            <p>我们在这里展示原子电子密度图，是因为这样才能看到更接近真实原子的整体电子分布。</p>
+            <p>为什么看起来只是一团球？这是因为内层电子已经填满各个方向，概率彼此补平；靠近原子核的地方更密，向外逐渐变稀。所以多数原子看起来是中心明亮、边缘渐淡、近似球对称的云，而不是各种奇形怪状的轨道图像的叠加。</p>
+            <p class="density-explanation__note">本页采用氢样轨道与 Slater 有效核电荷近似，不是精确的多电子从头计算。</p>
           </div>
-          <div class="phase-legend" id="phaseLegend" hidden><span><i class="dot plus"></i>波函数相位 +ψ</span><span><i class="dot minus"></i>相位 −ψ</span><span class="phase-tip">概率密度不含正负号</span></div>
-          <p class="model-note" id="modelNote">氢样波函数近似：径向分布 r²|Rₙₗ|²，有效核电荷 Z<sub>eff</sub> 由 Slater 规则估算。全部轨道逐个呈现并作亮度尺度补偿；总密度按电子占据数加权求和。</p>
         </section>
       </aside>
 

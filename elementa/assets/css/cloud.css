@@ -235,7 +235,7 @@ a { color: inherit; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .panel-head h2 { margin: 0; color: var(--ink); font: 500 14px/1.2 var(--sans); letter-spacing: .04em; }
 .mode-readout { color: var(--accent); font-size: 11px; letter-spacing: .035em; white-space: nowrap; }
-.scope-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; margin-top: 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(123, 165, 208, .04); }
+.scope-switch { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; margin-top: 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(123, 165, 208, .04); }
 .scope-switch button { appearance: none; height: 31px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
 .scope-switch button:hover { color: var(--soft); }
 .scope-switch button[aria-pressed="true"] { color: var(--accent); background: var(--chip-on-bg); box-shadow: inset 0 0 0 1px rgba(126, 222, 255, .23); }
@@ -274,6 +274,12 @@ a { color: inherit; }
 .phase-legend .dot.minus { background: var(--accent-2); }
 .model-note { margin: 13px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 10.5px; line-height: 1.72; letter-spacing: .012em; }
 .model-note sub { font-size: .78em; }
+.single-controls[hidden], .density-explanation[hidden] { display: none; }
+.density-explanation { margin-top: 15px; padding-top: 16px; border-top: 1px solid var(--line-soft); color: var(--soft); font-size: 12.5px; line-height: 1.88; letter-spacing: .012em; }
+.density-explanation p { margin: 0 0 12px; }
+.density-explanation p:first-child { color: var(--ink); font-size: 13px; line-height: 1.9; }
+.density-explanation strong { color: var(--accent); font-weight: 500; letter-spacing: .025em; }
+.density-explanation .density-explanation__note { margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 10.5px; line-height: 1.72; }
 
 /* ── bottom instrument strip ─────────────────────────────────────────── */
 .instrument { position: absolute; z-index: 12; left: 54px; right: 54px; bottom: 23px; height: 105px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(260px, 1fr) auto; align-items: center; gap: 38px; }
@@ -324,6 +330,10 @@ a { color: inherit; }
   .orbital-name { margin-top: 10px; }
   .phase-legend { margin-top: 7px; }
   .model-note { margin-top: 8px; padding-top: 8px; line-height: 1.58; }
+  .density-explanation { margin-top: 10px; padding-top: 11px; font-size: 11.5px; line-height: 1.7; }
+  .density-explanation p { margin-bottom: 8px; }
+  .density-explanation p:first-child { font-size: 12px; line-height: 1.72; }
+  .density-explanation .density-explanation__note { margin-top: 9px; padding-top: 8px; font-size: 9.5px; line-height: 1.58; }
   .instrument { height: 92px; bottom: 15px; padding-top: 16px; }
   .drawer-tab { top: 49%; }
 }
