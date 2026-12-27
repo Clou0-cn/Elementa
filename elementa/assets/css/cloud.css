@@ -30,7 +30,7 @@
   --sans: "Elementa Sans", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --latin: "Bahnschrift", "Elementa Sans", "Segoe UI", sans-serif;
   --math: "Cambria Math", "Times New Roman", serif;
-  --drawer-w: 344px;
+  --drawer-w: 304px;
   --field-scale: 1;
 }
 
@@ -95,8 +95,8 @@ a { color: inherit; }
 .ambient {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 49% 66% at var(--cloud-x, 56.5%) 48%, rgba(24, 87, 223, .175) 0%, rgba(22, 71, 162, .075) 41%, transparent 72%),
-    radial-gradient(ellipse 27% 39% at var(--cloud-x, 56.5%) 48%, rgba(94, 197, 255, .09), transparent 73%);
+    radial-gradient(ellipse 49% 66% at var(--cloud-x, 46%) 48%, rgba(24, 87, 223, .175) 0%, rgba(22, 71, 162, .075) 41%, transparent 72%),
+    radial-gradient(ellipse 27% 39% at var(--cloud-x, 46%) 48%, rgba(94, 197, 255, .09), transparent 73%);
   transition: background-position .45s ease;
 }
 .grain {
@@ -132,9 +132,9 @@ a { color: inherit; }
 .drawer-open .drawer-tab { transform: translate(-115%, -50%); opacity: 0; pointer-events: none; }
 .drawer-tab:focus-visible, .drawer-close:focus-visible, .back:focus-visible, .brand-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .element-drawer {
-  position: fixed; z-index: 33; inset: 0 auto 0 0; width: var(--drawer-w); max-width: 92vw; padding: 28px 22px 17px;
+  position: fixed; z-index: 33; inset: 98px auto 128px 0; width: var(--drawer-w); max-width: 92vw; padding: 22px 19px 15px;
   display: flex; flex-direction: column; background: linear-gradient(162deg, #08121f 0%, #040912 65%, #02050a 100%);
-  border-right: 1px solid var(--line); box-shadow: 28px 0 90px rgba(0, 0, 0, .58);
+  border: 1px solid var(--line); border-left: 0; border-radius: 0 18px 18px 0; box-shadow: 24px 0 70px rgba(0, 0, 0, .48);
   transform: translateX(-104%); visibility: hidden; transition: transform .46s cubic-bezier(.22, .76, .25, 1), visibility 0s linear .46s;
 }
 .drawer-open .element-drawer { transform: translateX(0); visibility: visible; transition: transform .46s cubic-bezier(.22, .76, .25, 1), visibility 0s; }
@@ -343,7 +343,7 @@ a { color: inherit; }
   .drawer-tab { position: absolute; top: 310px; padding: 12px 0 13px; width: 31px; }
   .drawer-tab span { font-size: 10.5px; }
   .radius-note { display: none; }
-  .element-drawer { padding: 23px 17px 16px; }
+  .element-drawer { inset: 0; width: var(--drawer-w); max-width: 92vw; padding: 23px 17px 16px; border-radius: 0; }
   .element-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .drawer-foot { display: none; }
   .boot-head { height: 74px; padding: 0 22px; }

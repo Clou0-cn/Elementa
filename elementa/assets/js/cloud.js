@@ -264,7 +264,7 @@
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     targetDrawer = open ? 1 : 0;
     if (reduce) drawerT = targetDrawer;
-    root.style.setProperty('--cloud-x', open ? '50%' : '56.5%');
+    root.style.setProperty('--cloud-x', open ? '50%' : '46%');
     if (open && focus) {
       if (selectedButton) selectedButton.scrollIntoView({ block: 'nearest' });
       setTimeout(() => search.focus({ preventScroll: true }), reduce ? 0 : 380);
@@ -452,18 +452,19 @@
   const reticle = $('reticle');
   const nucleus = $('nucleus');
   const radiusNote = $('radiusNote');
-  const INITIAL_RX = 40 * Math.PI / 180, INITIAL_RY = -26 * Math.PI / 180, INITIAL_RZ = -28 * Math.PI / 180;
+  const INITIAL_RX = 40 * Math.PI / 180, INITIAL_RY = -26 * Math.PI / 180;
   const MIN_ZOOM = 0.32, MAX_ZOOM = 160;
-  let rx = INITIAL_RX, ry = INITIAL_RY;
-  const rz = INITIAL_RZ;
-  let zoom = 1, targetZoom = 1, panX = 0, panY = 0, targetPanX = 0, targetPanY = 0;
+  let rx = INITIAL_RX, ry = INITIAL_RY, targetRX = INITIAL_RX, targetRY = INITIAL_RY;
+  const rz = 0;
+  let zoom = 1, targetZoom = 1;
   let drawerT = 0, targetDrawer = 0;
   let autoSpin = !reduce;
   let dragging = false;
+  let dragMoved = false, dragTravel = 0;
   let cssW = 1, cssH = 1, dpr = 1;
   let niceR = 3, ringBase = 300, baseScale = 100;
   const pointers = new Map();
-  let pinchDist = 0, pinchMidX = 0, pinchMidY = 0;
+  let pinchDist = 0;
 
   function targetMeanPx() {
     if (cssW <= 800) return state.mode === 'single' ? Math.min(cssW * .268, cssH * .27) : Math.min(cssW * .236, cssH * .235);
@@ -489,36 +490,26 @@
   }
   function baseCenter() {
     const t = drawerT * drawerT * (3 - 2 * drawerT);
-    const ratio = .565 + (.5 - .565) * t;
+    const ratio = .46 + (.5 - .46) * t;
     return { x: cssW * ratio, y: cssH * .483 };
   }
   function snapIfReduce() {
     if (!reduce) return;
-    zoom = targetZoom; panX = targetPanX; panY = targetPanY; drawerT = targetDrawer;
+    zoom = targetZoom; rx = targetRX; ry = targetRY; drawerT = targetDrawer;
   }
-  function zoomTo(newZoom, sx, sy) {
+  function zoomTo(newZoom) {
     newZoom = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
     if (newZoom === targetZoom) return;
-    const c = baseCenter();
-    // If the drawer is still moving, use its target so zoom anchoring is stable.
-    if (Math.abs(drawerT - targetDrawer) > .001) {
-      const t = targetDrawer; const ratio = .565 - .065 * t;
-      c.x = cssW * ratio;
-    }
-    const ratio = newZoom / targetZoom;
-    targetPanX = sx - c.x - (sx - c.x - targetPanX) * ratio;
-    targetPanY = sy - c.y - (sy - c.y - targetPanY) * ratio;
     targetZoom = newZoom;
     snapIfReduce();
   }
   function zoomFromControls(factor) {
-    const c = baseCenter();
-    zoomTo(targetZoom * factor, c.x + targetPanX, c.y + targetPanY);
+    zoomTo(targetZoom * factor);
   }
   function resetView(instant = false) {
-    rx = INITIAL_RX; ry = INITIAL_RY;
-    targetZoom = 1; targetPanX = 0; targetPanY = 0;
-    if (instant || reduce) { zoom = 1; panX = 0; panY = 0; }
+    targetRX = INITIAL_RX; targetRY = INITIAL_RY;
+    targetZoom = 1;
+    if (instant || reduce) { rx = targetRX; ry = targetRY; zoom = 1; }
   }
   function setSpin(on) {
     autoSpin = on;
@@ -527,7 +518,7 @@
 
   function applyAndRender() {
     const c = baseCenter();
-    const centerX = c.x + panX, centerY = c.y + panY;
+    const centerX = c.x, centerY = c.y;
     const view = {
       width: cssW, height: cssH, dpr, centerX, centerY, baseScale, zoom, rx, ry, rz,
       dot: 4.1,
@@ -550,13 +541,14 @@
   function frame(now) {
     const dt = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : 0; lastFrame = now;
     const k = reduce ? 1 : 1 - Math.exp(-dt * 11.5);
-    zoom += (targetZoom - zoom) * k; panX += (targetPanX - panX) * k; panY += (targetPanY - panY) * k;
+    const rotK = reduce ? 1 : 1 - Math.exp(-dt * 8.5);
+    zoom += (targetZoom - zoom) * k; rx += (targetRX - rx) * rotK; ry += (targetRY - ry) * rotK;
     drawerT += (targetDrawer - drawerT) * k;
     if (Math.abs(targetZoom - zoom) < 1e-4) zoom = targetZoom;
-    if (Math.abs(targetPanX - panX) < .01) panX = targetPanX;
-    if (Math.abs(targetPanY - panY) < .01) panY = targetPanY;
+    if (Math.abs(targetRX - rx) < 1e-4) rx = targetRX;
+    if (Math.abs(targetRY - ry) < 1e-4) ry = targetRY;
     if (Math.abs(targetDrawer - drawerT) < 1e-4) drawerT = targetDrawer;
-    if (autoSpin && !dragging && !reduce && !document.hidden) ry += dt * .052;
+    if (autoSpin && !dragging && !reduce && !document.hidden) targetRY += dt * .052;
     applyAndRender();
     requestAnimationFrame(frame);
   }
@@ -568,49 +560,60 @@
     e.preventDefault();
     pointers.set(e.pointerId, { ...pointerPos(e) });
     try { canvas.setPointerCapture(e.pointerId); } catch (error) {}
-    if (pointers.size === 1) { dragging = true; canvas.classList.add('is-dragging'); }
+    if (pointers.size === 1) {
+      dragging = true; dragMoved = false; dragTravel = 0; canvas.classList.add('is-dragging');
+      // Like a direct-manipulation orbit: grabbing the atom takes it out of
+      // its idle spin. The visible toggle (or double-click) can resume it.
+      if (autoSpin) setSpin(false);
+    }
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()]; pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
-      pinchMidX = (a.x + b.x) / 2; pinchMidY = (a.y + b.y) / 2; dragging = false;
+      dragging = true; canvas.classList.add('is-dragging');
     }
   });
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId); if (!p) return;
     const next = pointerPos(e);
-    if (pointers.size === 1) {
-      ry += (next.x - p.x) * .0072;
-      rx = clamp(rx + (next.y - p.y) * .0072, -Math.PI / 2 + .015, Math.PI / 2 - .015);
-    }
+    const dx = next.x - p.x, dy = next.y - p.y;
     p.x = next.x; p.y = next.y;
-    if (pointers.size === 2) {
+    if (pointers.size === 1) {
+      if (!dragMoved) {
+        dragTravel += Math.hypot(dx, dy);
+        if (dragTravel <= 4) return;
+        dragMoved = true;
+      }
+      // Screen-horizontal drag turns around the screen-vertical axis;
+      // screen-vertical drag tilts around the horizontal axis. The model
+      // origin never pans. Pitch is clamped like a hand-tracked orbit.
+      targetRY += dx * .006;
+      targetRX = clamp(targetRX + dy * .006, -1.4, 1.4);
+    }
+    else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y);
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      if (pinchDist > 0 && dist > 0) zoomTo(targetZoom * dist / pinchDist, mx, my);
-      ry += (mx - pinchMidX) * .0045; rx = clamp(rx + (my - pinchMidY) * .0045, -Math.PI / 2 + .015, Math.PI / 2 - .015);
-      pinchDist = dist; pinchMidX = mx; pinchMidY = my;
+      if (pinchDist > 0 && dist > 0) zoomTo(targetZoom * dist / pinchDist);
+      pinchDist = dist;
     }
   });
   function endPointer(e) {
     pointers.delete(e.pointerId);
     if (pointers.size === 0) { dragging = false; canvas.classList.remove('is-dragging'); }
-    else if (pointers.size === 1) { const p = [...pointers.values()][0]; pinchDist = 0; dragging = true; canvas.classList.add('is-dragging'); }
+    else if (pointers.size === 1) { pinchDist = 0; dragging = true; dragMoved = false; dragTravel = 0; canvas.classList.add('is-dragging'); }
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('lostpointercapture', endPointer);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const p = pointerPos(e);
     const delta = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaY;
-    zoomTo(targetZoom * Math.exp(-clamp(delta, -220, 220) * .0017), p.x, p.y);
+    zoomTo(targetZoom * Math.exp(-clamp(delta, -220, 220) * .0017));
   }, { passive: false });
-  canvas.addEventListener('dblclick', (e) => { e.preventDefault(); resetView(); });
+  canvas.addEventListener('dblclick', (e) => { e.preventDefault(); resetView(); if (!reduce) setSpin(true); });
   canvas.addEventListener('keydown', (e) => {
     let handled = true;
-    if (e.key === 'ArrowLeft') ry -= .13;
-    else if (e.key === 'ArrowRight') ry += .13;
-    else if (e.key === 'ArrowUp') rx = clamp(rx - .09, -Math.PI / 2 + .015, Math.PI / 2 - .015);
-    else if (e.key === 'ArrowDown') rx = clamp(rx + .09, -Math.PI / 2 + .015, Math.PI / 2 - .015);
+    if (e.key === 'ArrowLeft') targetRY -= .13;
+    else if (e.key === 'ArrowRight') targetRY += .13;
+    else if (e.key === 'ArrowUp') targetRX = clamp(targetRX - .09, -1.4, 1.4);
+    else if (e.key === 'ArrowDown') targetRX = clamp(targetRX + .09, -1.4, 1.4);
     else if (e.key === '+' || e.key === '=') zoomFromControls(1.5);
     else if (e.key === '-') zoomFromControls(1 / 1.5);
     else if (e.key === '0' || e.key === 'Home') resetView();
