@@ -79,7 +79,7 @@ html.pt-leaving .pt-card--pattern {
   animation: pt-card-out 620ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
 }
 
-/* ── looping atom loader on the pale card ─────────────────────────────── */
+/* ── looping black-hole emblem on the pale card ───────────────────────── */
 
 .pt-loader {
   display: block;
@@ -89,40 +89,127 @@ html.pt-leaving .pt-card--pattern {
   color: #a9b8ff;
   pointer-events: none;
 }
-.pt-loader__orbits { fill: none; stroke: currentColor; }
-.pt-loader__orbit { stroke-width: 2.3; opacity: 0.62; }
-.pt-loader__orbit--a { stroke-dasharray: 540 28 84 40; }
-.pt-loader__orbit--b { stroke-width: 2; opacity: 0.5; stroke-dasharray: 390 26 62 32; }
-.pt-loader__ring { fill: none; stroke: currentColor; stroke-width: 2.7; opacity: 0.94; }
-.pt-loader__core { fill: currentColor; opacity: 0.84; transform-box: fill-box; transform-origin: center; animation: pt-core-breathe 2.8s ease-in-out infinite; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
-.pt-loader__ring-electron { fill: currentColor; stroke: none; opacity: 0.92; offset-path: path("M175 150A65 65 0 1 1 305 150A65 65 0 1 1 175 150"); animation: pt-electron-ring 3.6s linear infinite; }
-.pt-loader__particle { fill: currentColor; stroke: none; opacity: 0.9; offset-rotate: 0deg; }
-.pt-loader__particle--a { offset-path: path("M48 150A192 48 0 1 1 432 150A192 48 0 1 1 48 150"); animation: pt-electron-a 4.8s linear infinite; }
-.pt-loader__particle--b { opacity: 0.68; offset-path: path("M90 150A150 37 0 1 1 390 150A150 37 0 1 1 90 150"); animation: pt-electron-b 6.4s linear infinite; }
-.pt-loader__ring-electron,
-.pt-loader__particle {
-  offset-rotate: 0deg;
-  animation-delay: calc(-1 * var(--pt-phase, 0ms));
-}
-.pt-loader__dust { fill: currentColor; opacity: 0.34; transform-box: fill-box; transform-origin: center; }
-.pt-loader__dust--a { animation: pt-dust-drift-a 4.2s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
-.pt-loader__dust--b { animation: pt-dust-drift-b 4.8s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-logo__dust { fill: currentColor; opacity: .5; }
+.pt-logo__dust--left { animation: pt-dust-drift-a 7.4s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-logo__dust--right { animation: pt-dust-drift-b 8.8s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-logo__core { fill: currentColor; transform-box: view-box; transform-origin: 684px 668px; animation: pt-core-breathe 4.2s ease-in-out infinite; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-logo__ring { fill: none; stroke: currentColor; stroke-width: 20; }
+.pt-logo__streams { fill: none; stroke: currentColor; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; opacity: .78; }
+.pt-logo__orbit-electron { fill: currentColor; transform-box: view-box; transform-origin: 684px 668px; animation: pt-black-hole-orbit 11.2s linear infinite; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-logo__shuttle { fill: currentColor; opacity: .95; }
+.pt-logo__shuttle--upper-a { transform: translate(1029.15px, 396.87px); animation: pt-logo-upper-a 5.8s linear calc(-1 * var(--pt-phase, 0ms) - 1.2s) infinite alternate; }
+.pt-logo__shuttle--upper-b { transform: translate(1306.40px, 332.18px); animation: pt-logo-upper-b 7.3s linear calc(-1 * var(--pt-phase, 0ms) - 2.5s) infinite alternate; }
+.pt-logo__shuttle--lower-a { transform: translate(274.01px, 851.18px); animation: pt-logo-lower-a 6.6s linear calc(-1 * var(--pt-phase, 0ms) - 0.9s) infinite alternate; }
+.pt-logo__shuttle--lower-b { transform: translate(274.32px, 975.38px); animation: pt-logo-lower-b 8.4s linear calc(-1 * var(--pt-phase, 0ms) - 4.9s) infinite alternate; }
 
 @keyframes pt-core-breathe {
-  0%, 100% { transform: scale(0.86); opacity: 0.64; }
-  50% { transform: scale(1.07); opacity: 0.92; }
+  0%, 100% { transform: scale(.985); opacity: .94; }
+  50% { transform: scale(1.018); opacity: 1; }
 }
 @keyframes pt-dust-drift-a {
-  from { transform: translate(-2px, 2px); opacity: 0.24; }
-  to { transform: translate(3px, -3px); opacity: 0.48; }
+  from { transform: translate(-5px, 3px); }
+  to { transform: translate(5px, -3px); }
 }
 @keyframes pt-dust-drift-b {
-  from { transform: translate(2px, -1px); opacity: 0.28; }
-  to { transform: translate(-3px, 3px); opacity: 0.5; }
+  from { transform: translate(4px, -2px); }
+  to { transform: translate(-4px, 2px); }
 }
-@keyframes pt-electron-ring { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes pt-electron-a { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes pt-electron-b { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes pt-black-hole-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pt-logo-upper-a {
+  0% { transform: translate(987.10px, 417.78px); }
+  5% { transform: translate(989.51px, 416.81px); }
+  10% { transform: translate(996.65px, 413.80px); }
+  15% { transform: translate(1007.92px, 407.94px); }
+  20% { transform: translate(1023.18px, 399.70px); }
+  25% { transform: translate(1042.72px, 390.57px); }
+  30% { transform: translate(1065.42px, 379.52px); }
+  35% { transform: translate(1090.55px, 366.48px); }
+  40% { transform: translate(1117.97px, 352.72px); }
+  45% { transform: translate(1147.40px, 339.45px); }
+  50% { transform: translate(1177.93px, 326.64px); }
+  55% { transform: translate(1208.65px, 314.32px); }
+  60% { transform: translate(1238.80px, 302.76px); }
+  65% { transform: translate(1267.64px, 292.32px); }
+  70% { transform: translate(1295.21px, 285.98px); }
+  75% { transform: translate(1320.31px, 283.50px); }
+  80% { transform: translate(1328.99px, 299.00px); }
+  85% { transform: translate(1321.00px, 314.35px); }
+  90% { transform: translate(1313.33px, 324.48px); }
+  95% { transform: translate(1308.20px, 330.29px); }
+  100% { transform: translate(1306.40px, 332.18px); }
+}
+@keyframes pt-logo-upper-b {
+  0% { transform: translate(1303.98px, 284.76px); }
+  5% { transform: translate(1306.47px, 284.47px); }
+  10% { transform: translate(1313.90px, 283.77px); }
+  15% { transform: translate(1325.93px, 284.69px); }
+  20% { transform: translate(1328.65px, 299.89px); }
+  25% { transform: translate(1318.46px, 317.92px); }
+  30% { transform: translate(1302.44px, 336.17px); }
+  35% { transform: translate(1282.17px, 354.39px); }
+  40% { transform: translate(1259.58px, 373.43px); }
+  45% { transform: translate(1235.64px, 393.28px); }
+  50% { transform: translate(1210.52px, 412.90px); }
+  55% { transform: translate(1185.08px, 432.10px); }
+  60% { transform: translate(1160.07px, 450.58px); }
+  65% { transform: translate(1136.10px, 467.84px); }
+  70% { transform: translate(1113.80px, 483.54px); }
+  75% { transform: translate(1093.84px, 497.42px); }
+  80% { transform: translate(1076.70px, 509.14px); }
+  85% { transform: translate(1062.88px, 518.53px); }
+  90% { transform: translate(1052.75px, 525.40px); }
+  95% { transform: translate(1046.59px, 529.61px); }
+  100% { transform: translate(1044.52px, 531.03px); }
+}
+@keyframes pt-logo-lower-a {
+  0% { transform: translate(292.54px, 838.90px); }
+  5% { transform: translate(290.84px, 840.01px); }
+  10% { transform: translate(285.78px, 843.33px); }
+  15% { transform: translate(277.53px, 848.82px); }
+  20% { transform: translate(266.30px, 856.38px); }
+  25% { transform: translate(252.41px, 865.88px); }
+  30% { transform: translate(236.35px, 877.28px); }
+  35% { transform: translate(218.61px, 890.45px); }
+  40% { transform: translate(199.57px, 904.95px); }
+  45% { transform: translate(179.69px, 920.42px); }
+  50% { transform: translate(159.49px, 936.51px); }
+  55% { transform: translate(139.43px, 952.79px); }
+  60% { transform: translate(120.12px, 968.96px); }
+  65% { transform: translate(102.64px, 985.30px); }
+  70% { transform: translate(87.54px, 1001.42px); }
+  75% { transform: translate(74.43px, 1016.12px); }
+  80% { transform: translate(73.29px, 1031.18px); }
+  85% { transform: translate(84.98px, 1037.71px); }
+  90% { transform: translate(94.51px, 1040.41px); }
+  95% { transform: translate(100.52px, 1041.01px); }
+  100% { transform: translate(102.55px, 1040.94px); }
+}
+@keyframes pt-logo-lower-b {
+  0% { transform: translate(84.51px, 1004.82px); }
+  5% { transform: translate(83.14px, 1006.38px); }
+  10% { transform: translate(79.06px, 1010.99px); }
+  15% { transform: translate(72.48px, 1018.65px); }
+  20% { transform: translate(73.40px, 1031.30px); }
+  25% { transform: translate(88.57px, 1038.91px); }
+  30% { transform: translate(108.31px, 1039.90px); }
+  35% { transform: translate(129.85px, 1033.36px); }
+  40% { transform: translate(153.03px, 1025.75px); }
+  45% { transform: translate(177.15px, 1016.96px); }
+  50% { transform: translate(201.57px, 1007.14px); }
+  55% { transform: translate(225.70px, 996.60px); }
+  60% { transform: translate(249.22px, 986.31px); }
+  65% { transform: translate(271.60px, 976.60px); }
+  70% { transform: translate(291.95px, 966.97px); }
+  75% { transform: translate(309.84px, 957.87px); }
+  80% { transform: translate(325.19px, 950.21px); }
+  85% { transform: translate(337.62px, 944.22px); }
+  90% { transform: translate(346.72px, 939.85px); }
+  95% { transform: translate(352.27px, 937.15px); }
+  100% { transform: translate(354.13px, 936.24px); }
+}
 
 @media (max-width: 760px) {
   .pt-card { top: 5px; bottom: -6px; border-radius: 22px; }
@@ -131,10 +218,9 @@ html.pt-leaving .pt-card--pattern {
 
 @media (prefers-reduced-motion: reduce) {
   .page-transition { display: none !important; }
-  .pt-loader__core,
-  .pt-loader__dust--a,
-  .pt-loader__dust--b,
-  .pt-loader__ring-electron,
-  .pt-loader__particle--a,
-  .pt-loader__particle--b { animation: none; }
+  .pt-logo__core,
+  .pt-logo__dust--left,
+  .pt-logo__dust--right,
+  .pt-logo__orbit-electron,
+  .pt-logo__shuttle { animation: none; }
 }

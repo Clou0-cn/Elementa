@@ -268,11 +268,11 @@
   // The HTML has already parsed and this script is already executing, so those
   // two are known-complete from the first frame; every other item is counted
   // only after Resource Timing reports that it has really been downloaded.
-  const INDEX_WEIGHT = 9984;
-  const LOADER_WEIGHT = 14248;
+  const INDEX_WEIGHT = 13310;
+  const LOADER_WEIGHT = 14249;
   const RESOURCE_WEIGHTS = [
     ['/assets/css/site.css', 10118],
-    ['/assets/css/page-transition.css', 5522],
+    ['/assets/css/page-transition.css', 9804],
     ['/assets/css/loader.css', 6724],
     ['/assets/css/home.css', 17765],
     ['/assets/js/elements-data.js', 27931],
