@@ -272,7 +272,7 @@
   const LOADER_WEIGHT = 14248;
   const RESOURCE_WEIGHTS = [
     ['/assets/css/site.css', 10118],
-    ['/assets/css/page-transition.css', 6614],
+    ['/assets/css/page-transition.css', 5522],
     ['/assets/css/loader.css', 6724],
     ['/assets/css/home.css', 17765],
     ['/assets/js/elements-data.js', 27931],

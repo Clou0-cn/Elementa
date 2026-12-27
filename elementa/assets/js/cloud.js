@@ -206,20 +206,17 @@
     mini.style.setProperty('--l-accent', style.dot);
     const phase = $('phaseLegend');
     if (state.mode === 'single') {
-      const radialNodes = sub.n - sub.l - 1;
       $('modeReadout').textContent = `${sub.label} · ${orient.label}`;
       $('occupiedHint').textContent = '点击切换要观察的亚层';
       $('orbitalLabel').innerHTML = `${sub.label}${sub.l > 0 ? ` <sub>${orient.label.replace(/^[spdf]_/, '')}</sub>` : ''}`;
       $('orbitalNote').textContent = sub.l === 0
-        ? `${orient.mult} 个电子 · 径向节点 ${radialNodes} · 球形对称 · Z_eff ≈ ${sub.zeff.toFixed(2)}`
-        : `${orient.mult} 个电子 · 径向节点 ${radialNodes} · ${sub.label} 取向 · Z_eff ≈ ${sub.zeff.toFixed(2)}`;
+        ? `${orient.mult} 个电子 · s 轨道球形对称 · 有效核电荷 ≈ ${sub.zeff.toFixed(2)}`
+        : `${orient.mult} 个电子 · ${sub.label} 取向 · 有效核电荷 ≈ ${sub.zeff.toFixed(2)}`;
       phase.hidden = sub.l === 0;
       $('densityFormula').innerHTML = sub.l === 0
         ? `点密度 ∝ |ψ<sub>${sub.n}s</sub>|²`
         : `点密度 ∝ |ψ<sub>${sub.n}${sub.letter}, ${orient.label.replace(/^[spdf]_/, '')}</sub>|²`;
-      $('densityCaption').textContent = radialNodes > 0
-        ? `单个实轨道 · 径向节点 ${radialNodes} 个 → 同一取向有内外 ${radialNodes + 1} 层亮瓣`
-        : '单个实轨道 · 无径向节点 · 越亮，越可能在这里发现电子';
+      $('densityCaption').textContent = '单个实轨道 · 越亮，越可能在这里发现电子';
       $('numbersReadout').innerHTML = `<div><span>主量子数</span><b><i>n</i> = ${sub.n}</b></div><div><span>角量子数</span><b><i>ℓ</i> = ${sub.l}</b></div><div><span>空间取向</span><b>${sub.letter}<sub>${orient.label.replace(/^[spdf]_/, '')}</sub></b></div>`;
     } else if (state.mode === 'all') {
       $('modeReadout').textContent = '全部轨道 · 各自呈现';
