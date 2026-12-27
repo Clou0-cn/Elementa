@@ -79,6 +79,159 @@ html.pt-leaving .pt-card--pattern {
   animation: pt-card-out 620ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
 }
 
+/* ── cloud portal: full-screen slanted sheets ─────────────────────────────
+   Entering the cloud, the striped sheet leads from the right and a longer
+   pure-black sheet overtakes it. Only the black sheet's leading edge carries
+   a short band of blue halftone dots; that decoration slides off to the left
+   before the handoff, so the target is covered by uninterrupted black.
+
+   Leaving the cloud runs the familiar white-logo/blue sheets in from the
+   left, holds the white logo card while the next column loads, then sends
+   the white sheet first and the striped sheet after it to the right. */
+.page-transition {
+  --pt-slant: clamp(40px, 9vw, 156px);
+  --pt-ink-band: clamp(84px, 15vw, 252px);
+  --pt-bleed: 16px;
+  --pt-dot-gap: clamp(9px, 0.8vw, 13px);
+  --pt-blue-width: calc(100vw + var(--pt-slant) + var(--pt-slant) + var(--pt-bleed) + var(--pt-bleed));
+  --pt-blue-rest: calc(0px - var(--pt-slant) - var(--pt-bleed));
+  --pt-black-width: calc(100vw + var(--pt-slant) + var(--pt-slant) + var(--pt-ink-band) + var(--pt-bleed) + 20px);
+  --pt-black-rest: calc(0px - var(--pt-slant) - var(--pt-ink-band) - var(--pt-bleed));
+  --pt-off-left: calc(0px - 100vw - var(--pt-slant) - var(--pt-slant) - var(--pt-bleed) - var(--pt-bleed) - 8px);
+}
+.page-transition .pt-status {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html.pt-cloud-enter .page-transition,
+html.pt-cloud-exit .page-transition {
+  inset: 0;
+  z-index: 120;
+}
+html.pt-cloud-enter .pt-card,
+html.pt-cloud-exit .pt-card {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--pt-blue-width);
+  height: 100%;
+  border-radius: 0;
+  clip-path: polygon(var(--pt-slant) 0, 100% 0, calc(100% - var(--pt-slant)) 100%, 0 100%);
+}
+html.pt-cloud-enter .pt-card--pattern {
+  transform: translateX(100vw);
+}
+html.pt-cloud-exit .pt-card--pattern,
+html.pt-cloud-exit .pt-card--loading {
+  transform: translateX(var(--pt-off-left));
+}
+html.pt-cloud-enter .pt-card--loading,
+html.pt-cloud-exit .pt-card--black {
+  display: none;
+}
+
+/* The black card is intentionally larger than the cover width. Its extra
+   leading length is exactly the space occupied by the dotted bridge, so when
+   that bridge has passed out of the left edge the plain black body still
+   covers the entire viewport. */
+.pt-card--black { display: none; }
+html.pt-cloud-enter .pt-card--black {
+  display: block;
+  width: var(--pt-black-width);
+  overflow: hidden;
+  background: #000;
+  transform: translateX(100vw);
+}
+html.pt-cloud-enter .pt-card--black::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--pt-slant) + var(--pt-ink-band));
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle, rgba(92, 132, 255, .98) 0 1.35px, transparent 1.95px),
+    radial-gradient(circle, rgba(58, 100, 255, .92) 0 1.35px, transparent 1.95px);
+  background-size: var(--pt-dot-gap) var(--pt-dot-gap);
+  background-position: 0 0, calc(var(--pt-dot-gap) / 2) calc(var(--pt-dot-gap) / 2);
+  clip-path: polygon(var(--pt-slant) 0, 100% 0, calc(100% - var(--pt-slant)) 100%, 0 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 34%, rgba(0, 0, 0, .72) 58%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 34%, rgba(0, 0, 0, .72) 58%, transparent 100%);
+  pointer-events: none;
+}
+
+@keyframes pt-cloud-stripe-in {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(var(--pt-blue-rest)); }
+}
+@keyframes pt-cloud-black-in {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(var(--pt-black-rest)); }
+}
+@keyframes pt-cloud-left-in {
+  from { transform: translateX(var(--pt-off-left)); }
+  to { transform: translateX(var(--pt-blue-rest)); }
+}
+@keyframes pt-cloud-right-out {
+  from { transform: translateX(var(--pt-blue-rest)); }
+  to { transform: translateX(100vw); }
+}
+@keyframes pt-cloud-veil-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Enter cloud: blue stripes travel 760ms from the right. At 320ms the longer
+   black sheet starts its 780ms journey and finishes with 20px to spare on
+   the right. The dotted edge leaves through the left edge at the same time. */
+html.pt-entering.pt-cloud-enter .pt-card--pattern {
+  animation: pt-cloud-stripe-in 760ms cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+html.pt-entering.pt-cloud-enter .pt-card--black {
+  animation: pt-cloud-black-in 780ms cubic-bezier(0.42, 0, 0.58, 1) 320ms both;
+}
+html.pt-cloud-enter.pt-arriving .page-transition {
+  background: #000;
+  animation: pt-cloud-veil-out 420ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+}
+html.pt-cloud-enter.pt-arriving .pt-card--pattern,
+html.pt-cloud-enter.pt-arriving .pt-card--loading {
+  display: none;
+}
+html.pt-cloud-enter.pt-arriving .pt-card--black {
+  transform: translateX(var(--pt-black-rest));
+}
+
+/* Leave cloud: blue stripes lead from the left (760ms); the animated white
+   logo sheet starts 300ms later, runs 620ms and is fully opaque on top by
+   920ms. On the target the white card leads back out to the right (680ms),
+   followed 300ms later by the striped sheet (620ms). */
+html.pt-entering.pt-cloud-exit .pt-card--pattern {
+  animation: pt-cloud-left-in 760ms cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+html.pt-entering.pt-cloud-exit .pt-card--loading {
+  animation: pt-cloud-left-in 620ms cubic-bezier(0.22, 0.68, 0.3, 1) 300ms both;
+}
+html.pt-cloud-exit.pt-arriving .pt-card--pattern,
+html.pt-cloud-exit.pt-arriving .pt-card--loading {
+  transform: translateX(var(--pt-blue-rest));
+}
+html.pt-cloud-exit.pt-leaving .pt-card--loading {
+  animation: pt-cloud-right-out 680ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+html.pt-cloud-exit.pt-leaving .pt-card--pattern {
+  animation: pt-cloud-right-out 620ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
+}
+
 /* ── looping black-hole emblem on the pale card ───────────────────────── */
 
 .pt-loader {

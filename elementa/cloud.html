@@ -20,8 +20,18 @@
       } catch (error) {}
     })();
   </script>
+  <script src="assets/js/page-transition.js"></script>
 </head>
 <body class="cloud-page cloud-loading">
+  <!-- Cloud portal: entering arrives under pure black; leaving uses the white
+       animated-emblem sheet and cobalt stripes in the opposite direction. -->
+  <div class="page-transition" id="pageTransition">
+    <div class="pt-card pt-card--pattern" aria-hidden="true"></div>
+    <div class="pt-card pt-card--black" aria-hidden="true"></div>
+    <div class="pt-card pt-card--loading">
+      <p class="pt-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
   <div class="cloud-boot" id="cloudBoot" role="status" aria-live="polite">
     <header class="boot-head">
       <div class="brandline" aria-label="ELEMENTA 元素志">

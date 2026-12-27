@@ -46,7 +46,11 @@
   let activeToken = 0;
   let ready = false;
   let bootStart = performance.now();
-  let bootMin = reduce ? 0 : 2800;
+  // Arriving through the slanted black portal already spent about a second on
+  // the sheet covering the handoff. Keep the same comfortable loader beat
+  // visible, but do not add that cover time on top of the full prelude.
+  const arrivedThroughPortal = root.classList.contains('pt-cloud-enter') && root.classList.contains('pt-arriving');
+  let bootMin = reduce ? 0 : arrivedThroughPortal ? 2050 : 2800;
   const cache = new Map();
 
   /* ── renderer capability + budgets ─────────────────────────────────── */
