@@ -1,8 +1,9 @@
-# 这个仓库只跟踪 Elementa 网站项目和项目级 frontend-design 技能。
+# 这个仓库只跟踪 Elementa 网站项目、GitHub Pages 部署配置和项目级 frontend-design 技能。
 # 工作区里的其他目录、工具缓存、设计草稿、打包 ZIP 均不纳入版本管理。
 /*
 !.gitignore
 !elementa/
+!.github/
 !.dsh/
 .dsh/*
 !.dsh/skills/
