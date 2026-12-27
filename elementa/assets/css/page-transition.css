@@ -90,13 +90,13 @@ html.pt-leaving .pt-card--pattern {
 .pt-loader__orbit--a { stroke-dasharray: 540 28 84 40; }
 .pt-loader__orbit--b { stroke-width: 2; opacity: 0.5; stroke-dasharray: 390 26 62 32; }
 .pt-loader__ring { fill: none; stroke: currentColor; stroke-width: 2.7; opacity: 0.94; }
-.pt-loader__core { fill: currentColor; opacity: 0.84; transform-box: fill-box; transform-origin: center; animation: pt-core-breathe 2.8s ease-in-out infinite; }
+.pt-loader__core { fill: currentColor; opacity: 0.84; transform-box: fill-box; transform-origin: center; animation: pt-core-breathe 2.8s ease-in-out infinite; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
 .pt-loader__ring-electron { fill: currentColor; stroke: none; opacity: 0.92; }
 .pt-loader__particle { fill: currentColor; stroke: none; opacity: 0.9; }
 .pt-loader__particle--b { opacity: 0.68; }
 .pt-loader__dust { fill: currentColor; opacity: 0.34; transform-box: fill-box; transform-origin: center; }
-.pt-loader__dust--a { animation: pt-dust-drift-a 4.2s ease-in-out infinite alternate; }
-.pt-loader__dust--b { animation: pt-dust-drift-b 4.8s ease-in-out infinite alternate; }
+.pt-loader__dust--a { animation: pt-dust-drift-a 4.2s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
+.pt-loader__dust--b { animation: pt-dust-drift-b 4.8s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
 
 @keyframes pt-core-breathe {
   0%, 100% { transform: scale(0.86); opacity: 0.64; }

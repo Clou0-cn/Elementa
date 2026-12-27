@@ -62,6 +62,19 @@
     if (node) node.textContent = message;
   }
 
+  // The loader lives in two different documents during one transition. Anchor
+  // every loop to the click timestamp stored with the handoff so the new
+  // document resumes the exact phase instead of restarting from zero.
+  function syncLoaderClock(epoch) {
+    const elapsed = Math.max(0, Date.now() - epoch);
+    root.style.setProperty('--pt-phase', elapsed + 'ms');
+    const svg = document.querySelector('#pageTransition .pt-loader');
+    if (!svg || typeof svg.setCurrentTime !== 'function') return;
+    try {
+      svg.setCurrentTime(elapsed / 1000);
+    } catch (error) { /* CSS animations still carry the same phase */ }
+  }
+
   function setPageInert(on) {
     document.querySelectorAll('.site-header, main').forEach((node) => {
       if (on) {
@@ -82,6 +95,7 @@
     if (navTimer) { clearTimeout(navTimer); navTimer = 0; }
     if (exitTimer) { clearTimeout(exitTimer); exitTimer = 0; }
     clearClasses();
+    root.style.removeProperty('--pt-phase');
     setPageInert(false);
     announce('');
     storageClear();
@@ -95,6 +109,8 @@
   if (early && targetMatches(early) && !motionQuery.matches) {
     state = early;
     root.classList.add('pt-arriving');
+    // Set the CSS loop offset before the body/SVG is parsed or first painted.
+    root.style.setProperty('--pt-phase', Math.max(0, Date.now() - early.startedAt) + 'ms');
   } else if (early) {
     storageClear();
     early = null;
@@ -137,6 +153,7 @@
     announce('正在载入' + next.label + '…');
     root.classList.remove('pt-arriving', 'pt-leaving');
     root.classList.add('pt-entering');
+    syncLoaderClock(next.startedAt);
     navTimer = window.setTimeout(() => {
       navTimer = 0;
       window.location.assign(next.to);
@@ -196,12 +213,14 @@
 
     if (!state || !root.classList.contains('pt-arriving')) {
       clearClasses();
+      root.style.removeProperty('--pt-phase');
       return;
     }
     phase = 'arriving';
     setPageInert(true);
     announce('正在载入' + (state.label || '下一栏') + '…');
     root.classList.add('pt-arriving');
+    syncLoaderClock(state.startedAt);
     waitForPage(() => {
       if (phase !== 'arriving') return;
       const remaining = Math.max(0, MIN_TOTAL - (Date.now() - state.startedAt));
