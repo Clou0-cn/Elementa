@@ -65,14 +65,23 @@
   // The loader lives in two different documents during one transition. Anchor
   // every loop to the click timestamp stored with the handoff so the new
   // document resumes the exact phase instead of restarting from zero.
-  function syncLoaderClock(epoch) {
-    const elapsed = Math.max(0, Date.now() - epoch);
-    root.style.setProperty('--pt-phase', elapsed + 'ms');
-    const svg = document.querySelector('#pageTransition .pt-loader');
-    if (!svg || typeof svg.setCurrentTime !== 'function') return;
-    try {
-      svg.setCurrentTime(elapsed / 1000);
-    } catch (error) { /* CSS animations still carry the same phase */ }
+  function setCssPhase(epoch) {
+    root.style.setProperty('--pt-phase', Math.max(0, Date.now() - epoch) + 'ms');
+  }
+
+  // CSS keyframes only begin advancing when the browser actually starts an
+  // animation frame. Wait for that moment, then pin the phase once more so
+  // document-parse time is part of the elapsed time instead of being skipped.
+  function pinCssPhaseWhenRunning(epoch, isActive) {
+    const tick = () => {
+      if (!isActive()) return;
+      const running = typeof document.getAnimations === 'function' && document.getAnimations().some((animation) =>
+        animation.animationName === 'pt-core-breathe' && Number(animation.currentTime) > 0
+      );
+      if (!running) { window.requestAnimationFrame(tick); return; }
+      setCssPhase(epoch);
+    };
+    window.requestAnimationFrame(tick);
   }
 
   function setPageInert(on) {
@@ -110,7 +119,11 @@
     state = early;
     root.classList.add('pt-arriving');
     // Set the CSS loop offset before the body/SVG is parsed or first painted.
-    root.style.setProperty('--pt-phase', Math.max(0, Date.now() - early.startedAt) + 'ms');
+    setCssPhase(early.startedAt);
+    // A CSS animation starts on the browser's first animation frame, which can
+    // be later than element insertion on a heavy page. Re-pin its negative
+    // delay on that frame so the phase includes the startup wait as well.
+    pinCssPhaseWhenRunning(early.startedAt, () => Boolean(state) && root.classList.contains('pt-arriving'));
   } else if (early) {
     storageClear();
     early = null;
@@ -153,7 +166,8 @@
     announce('正在载入' + next.label + '…');
     root.classList.remove('pt-arriving', 'pt-leaving');
     root.classList.add('pt-entering');
-    syncLoaderClock(next.startedAt);
+    setCssPhase(next.startedAt);
+    pinCssPhaseWhenRunning(next.startedAt, () => phase === 'entering' && state === next);
     navTimer = window.setTimeout(() => {
       navTimer = 0;
       window.location.assign(next.to);
@@ -220,7 +234,6 @@
     setPageInert(true);
     announce('正在载入' + (state.label || '下一栏') + '…');
     root.classList.add('pt-arriving');
-    syncLoaderClock(state.startedAt);
     waitForPage(() => {
       if (phase !== 'arriving') return;
       const remaining = Math.max(0, MIN_TOTAL - (Date.now() - state.startedAt));

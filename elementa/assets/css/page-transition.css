@@ -13,6 +13,10 @@
   pointer-events: none;
 }
 
+/* The arriving home document must never flash its separate first-visit intro:
+   the shared two-card loading is the only surface visible during handoff. */
+html.pt-arriving .page-loader { display: none !important; }
+
 html.pt-entering .page-transition,
 html.pt-arriving .page-transition,
 html.pt-leaving .page-transition {
@@ -91,9 +95,15 @@ html.pt-leaving .pt-card--pattern {
 .pt-loader__orbit--b { stroke-width: 2; opacity: 0.5; stroke-dasharray: 390 26 62 32; }
 .pt-loader__ring { fill: none; stroke: currentColor; stroke-width: 2.7; opacity: 0.94; }
 .pt-loader__core { fill: currentColor; opacity: 0.84; transform-box: fill-box; transform-origin: center; animation: pt-core-breathe 2.8s ease-in-out infinite; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
-.pt-loader__ring-electron { fill: currentColor; stroke: none; opacity: 0.92; }
-.pt-loader__particle { fill: currentColor; stroke: none; opacity: 0.9; }
-.pt-loader__particle--b { opacity: 0.68; }
+.pt-loader__ring-electron { fill: currentColor; stroke: none; opacity: 0.92; offset-path: path("M175 150A65 65 0 1 1 305 150A65 65 0 1 1 175 150"); animation: pt-electron-ring 3.6s linear infinite; }
+.pt-loader__particle { fill: currentColor; stroke: none; opacity: 0.9; offset-rotate: 0deg; }
+.pt-loader__particle--a { offset-path: path("M48 150A192 48 0 1 1 432 150A192 48 0 1 1 48 150"); animation: pt-electron-a 4.8s linear infinite; }
+.pt-loader__particle--b { opacity: 0.68; offset-path: path("M90 150A150 37 0 1 1 390 150A150 37 0 1 1 90 150"); animation: pt-electron-b 6.4s linear infinite; }
+.pt-loader__ring-electron,
+.pt-loader__particle {
+  offset-rotate: 0deg;
+  animation-delay: calc(-1 * var(--pt-phase, 0ms));
+}
 .pt-loader__dust { fill: currentColor; opacity: 0.34; transform-box: fill-box; transform-origin: center; }
 .pt-loader__dust--a { animation: pt-dust-drift-a 4.2s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
 .pt-loader__dust--b { animation: pt-dust-drift-b 4.8s ease-in-out infinite alternate; animation-delay: calc(-1 * var(--pt-phase, 0ms)); }
@@ -110,6 +120,9 @@ html.pt-leaving .pt-card--pattern {
   from { transform: translate(2px, -1px); opacity: 0.28; }
   to { transform: translate(-3px, 3px); opacity: 0.5; }
 }
+@keyframes pt-electron-ring { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes pt-electron-a { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes pt-electron-b { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
 @media (max-width: 760px) {
   .pt-card { top: 5px; bottom: -6px; border-radius: 22px; }
@@ -120,5 +133,8 @@ html.pt-leaving .pt-card--pattern {
   .page-transition { display: none !important; }
   .pt-loader__core,
   .pt-loader__dust--a,
-  .pt-loader__dust--b { animation: none; }
+  .pt-loader__dust--b,
+  .pt-loader__ring-electron,
+  .pt-loader__particle--a,
+  .pt-loader__particle--b { animation: none; }
 }

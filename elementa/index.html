@@ -37,7 +37,6 @@
     <div class="pt-card pt-card--pattern" aria-hidden="true"></div>
     <div class="pt-card pt-card--loading">
       <svg class="pt-loader" viewBox="0 0 480 300" aria-hidden="true" focusable="false">
-        <defs><path id="pt-orbit-ring" d="M175 150A65 65 0 1 1 305 150A65 65 0 1 1 175 150"/></defs>
         <g class="pt-loader__dust pt-loader__dust--a" aria-hidden="true">
           <circle cx="101" cy="82" r="1.5"/><circle cx="117" cy="73" r="1.1"/><circle cx="137" cy="64" r="1.8"/><circle cx="151" cy="55" r="1"/><circle cx="131" cy="90" r="2"/><circle cx="152" cy="82" r="1.3"/><circle cx="163" cy="72" r="1.1"/><circle cx="174" cy="86" r="1.6"/><circle cx="122" cy="103" r="1.1"/><circle cx="142" cy="107" r="1.7"/><circle cx="158" cy="98" r="1"/><circle cx="171" cy="111" r="1.2"/><circle cx="113" cy="116" r="1.4"/><circle cx="129" cy="121" r="1"/><circle cx="149" cy="123" r="1.6"/><circle cx="170" cy="126" r="1"/><circle cx="121" cy="61" r="1"/><circle cx="165" cy="60" r="1.2"/><circle cx="111" cy="97" r=".9"/>
         </g>
@@ -47,16 +46,16 @@
         <g class="pt-loader__orbits" aria-hidden="true">
           <g transform="rotate(-26 240 150)">
             <path id="pt-orbit-a" class="pt-loader__orbit pt-loader__orbit--a" d="M48 150A192 48 0 1 1 432 150A192 48 0 1 1 48 150"/>
-            <circle class="pt-loader__particle pt-loader__particle--a" r="6.8"><animateMotion dur="4.8s" repeatCount="indefinite"><mpath href="#pt-orbit-a"/></animateMotion></circle>
+            <circle class="pt-loader__particle pt-loader__particle--a" r="6.8"/>
           </g>
           <g transform="rotate(31 240 150)">
             <path id="pt-orbit-b" class="pt-loader__orbit pt-loader__orbit--b" d="M90 150A150 37 0 1 1 390 150A150 37 0 1 1 90 150"/>
-            <circle class="pt-loader__particle pt-loader__particle--b" r="4.8"><animateMotion dur="6.4s" repeatCount="indefinite"><mpath href="#pt-orbit-b"/></animateMotion></circle>
+            <circle class="pt-loader__particle pt-loader__particle--b" r="4.8"/>
           </g>
         </g>
         <circle class="pt-loader__ring" cx="240" cy="150" r="65"/>
         <circle class="pt-loader__core" cx="240" cy="150" r="30"/>
-        <circle class="pt-loader__ring-electron" r="6.4"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#pt-orbit-ring"/></animateMotion></circle>
+        <circle class="pt-loader__ring-electron" r="6.4"/>
       </svg>
       <p class="pt-status sr-only" role="status" aria-live="polite"></p>
     </div>
