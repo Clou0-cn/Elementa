@@ -211,15 +211,16 @@ html.pt-cloud-enter.pt-arriving .pt-card--black {
   transform: translateX(var(--pt-black-rest));
 }
 
-/* Leave cloud: blue stripes lead from the left (760ms); the animated white
-   logo sheet starts 300ms later, runs 620ms and is fully opaque on top by
-   920ms. On the target the white card leads back out to the right (680ms),
+/* Leave cloud: blue stripes sweep in from the left alone for a full 760ms.
+   Only once they have settled does the animated white logo sheet start its
+   620ms entrance, fully covering the stripes at 1380ms. On the target the
+   white card leads back out to the right (680ms),
    followed 300ms later by the striped sheet (620ms). */
 html.pt-entering.pt-cloud-exit .pt-card--pattern {
   animation: pt-cloud-left-in 760ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 html.pt-entering.pt-cloud-exit .pt-card--loading {
-  animation: pt-cloud-left-in 620ms cubic-bezier(0.22, 0.68, 0.3, 1) 300ms both;
+  animation: pt-cloud-left-in 620ms cubic-bezier(0.22, 0.68, 0.3, 1) 760ms both;
 }
 html.pt-cloud-exit.pt-arriving .pt-card--pattern,
 html.pt-cloud-exit.pt-arriving .pt-card--loading {

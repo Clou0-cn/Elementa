@@ -22,9 +22,10 @@
   const TTL = 15000;
   const ENTER_COVER = 930; // 720ms back card; front starts at 360ms, runs 560ms (+buffer)
   const MIN_TOTAL = 1720; // click -> exit may begin (loading card stays readable)
-  const CLOUD_OUT_MIN_TOTAL = 2600; // cloud exit: let the fully opaque white logo card settle as a loading page
+  const CLOUD_OUT_MIN_TOTAL = 2600; // cloud exit: white logo loading card stays fully opaque before retreating
   const EXIT_TOTAL = 920; // 680ms front; back starts at 300ms, runs 620ms
   const CLOUD_IN_COVER = 1110; // 780ms black sheet starts at 320ms; dotted edge fully exits with it
+  const CLOUD_OUT_COVER = 1390; // blue stripes settle alone for 760ms, then the white card enters for 620ms
   const CLOUD_REVEAL_DELAY = 100;
   const CLOUD_REVEAL_TOTAL = 520; // black is complete before this; then the veil dissolves
 
@@ -220,7 +221,7 @@
     navTimer = window.setTimeout(() => {
       navTimer = 0;
       window.location.assign(next.to);
-    }, kind === 'cloud-in' ? CLOUD_IN_COVER : ENTER_COVER);
+    }, kind === 'cloud-in' ? CLOUD_IN_COVER : kind === 'cloud-out' ? CLOUD_OUT_COVER : ENTER_COVER);
   }
 
   function waitForPage(callback) {
@@ -324,6 +325,7 @@
     cloudOutMinTotal: CLOUD_OUT_MIN_TOTAL,
     exitTotal: EXIT_TOTAL,
     cloudInCover: CLOUD_IN_COVER,
+    cloudOutCover: CLOUD_OUT_COVER,
     cloudRevealTotal: CLOUD_REVEAL_TOTAL,
   };
 
