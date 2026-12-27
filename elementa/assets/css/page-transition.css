@@ -60,18 +60,20 @@ html.pt-arriving .pt-card { transform: translateX(-50%); }
   to { transform: translateX(43.4783%); }
 }
 
-/* Entrance: back card 720ms ease-in-out. At its halfway point (360ms) the
-   front card starts a faster 560ms overtake on a different curve. Cover
-   complete: 920ms. The loader grows to cover the striped card gradually. */
+/* Entrance is the exact time-reversal of exit: the striped card returns
+   first over 620ms on the reflected cubic curve; the pale front card spends
+   its original 680ms returning too, but starts with the 240ms that remained
+   after reversing the exit order. Cover complete: 920ms, same as exit. */
 html.pt-entering .pt-card--pattern {
-  animation: pt-card-in 720ms cubic-bezier(0.42, 0, 0.58, 1) both;
+  animation: pt-card-in 620ms cubic-bezier(0.8, 0, 0.7, 1) both;
 }
 html.pt-entering .pt-card--loading {
-  animation: pt-card-in 560ms cubic-bezier(0.22, 0.68, 0.3, 1) 360ms both;
+  animation: pt-card-in 680ms cubic-bezier(0.45, 0, 0.55, 1) 240ms both;
 }
 
-/* Exit: the loader leads to the right on a gentle symmetric curve. The
-   striped card follows 300ms later on a different, longer curve. */
+/* Exit is the timing source for ordinary columns: the loader leads to the
+   right over 680ms on a gentle symmetric curve; the striped card follows
+   300ms later over 620ms. Total: 920ms. */
 html.pt-leaving .pt-card--loading {
   animation: pt-card-out 680ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }
@@ -211,26 +213,26 @@ html.pt-cloud-enter.pt-arriving .pt-card--black {
   transform: translateX(var(--pt-black-rest));
 }
 
-/* Leave cloud: blue stripes sweep in from the left alone for a full 760ms.
-   Only once they have settled does the animated white logo sheet start its
-   620ms entrance, fully covering the stripes at 1380ms. On the target the
-   white card leads back out to the right (680ms),
-   followed 300ms later by the striped sheet (620ms). */
+/* Leave cloud uses the same timeline as entering through the blue/black
+   sheets: blue stripes start at 0 and run 760ms; the companion white logo
+   sheet starts 320ms later and runs 780ms on the same symmetric curve.
+   Cover completes at 1100ms. Departure mirrors that timeline: white leads
+   for 780ms, blue follows 340ms later over its original 760ms; total 1100ms. */
 html.pt-entering.pt-cloud-exit .pt-card--pattern {
   animation: pt-cloud-left-in 760ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 html.pt-entering.pt-cloud-exit .pt-card--loading {
-  animation: pt-cloud-left-in 620ms cubic-bezier(0.22, 0.68, 0.3, 1) 760ms both;
+  animation: pt-cloud-left-in 780ms cubic-bezier(0.42, 0, 0.58, 1) 320ms both;
 }
 html.pt-cloud-exit.pt-arriving .pt-card--pattern,
 html.pt-cloud-exit.pt-arriving .pt-card--loading {
   transform: translateX(var(--pt-blue-rest));
 }
 html.pt-cloud-exit.pt-leaving .pt-card--loading {
-  animation: pt-cloud-right-out 680ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  animation: pt-cloud-right-out 780ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 html.pt-cloud-exit.pt-leaving .pt-card--pattern {
-  animation: pt-cloud-right-out 620ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
+  animation: pt-cloud-right-out 760ms cubic-bezier(0.42, 0, 0.58, 1) 340ms both;
 }
 
 /* ── looping black-hole emblem on the pale card ───────────────────────── */
