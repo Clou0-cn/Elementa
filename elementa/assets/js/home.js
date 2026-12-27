@@ -260,7 +260,13 @@
       pointer.sy += (pointer.y - pointer.sy) * follow;
       const dx = pointer.x - pointer.lx;
       const dy = pointer.y - pointer.ly;
-      pointer.v = Math.hypot(dx, dy);
+      // Measure pointer speed in a refresh-rate-independent unit: CSS pixels
+      // travelled per 60 Hz frame, not raw pixels per this device's frame.
+      // A 120/144 Hz screen divides the same hand motion into more frames;
+      // without this normalization each frame looked slower and the summed
+      // impulse per second dropped roughly in inverse proportion to refresh.
+      const rawFrames = Math.max(dt * 60, 0.1);
+      pointer.v = Math.hypot(dx, dy) / rawFrames;
       pointer.vs += (pointer.v - pointer.vs) * follow;
       pointer.vs = Math.min(100, pointer.vs);
       pointer.lx = pointer.x;

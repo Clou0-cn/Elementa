@@ -276,7 +276,7 @@
     ['/assets/css/home.css', 17765],
     ['/assets/js/elements-data.js', 27931],
     ['/assets/js/nav-memory.js', 1591],
-    ['/assets/js/home.js', 14489],
+    ['/assets/js/home.js', 14933],
     ['/assets/js/runtime-check.js', 8418],
     ['/assets/fonts/elementa-serif.woff2', 226788],
     ['/assets/fonts/elementa-sans.woff2', 173940],
