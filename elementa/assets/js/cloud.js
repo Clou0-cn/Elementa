@@ -240,23 +240,29 @@
   }
 
   /* ── element / mode selection ──────────────────────────────────────── */
+  function resumeSpinForNewView() {
+    if (!reduce) setSpin(true);
+  }
   function chooseSubshell(label) {
     state.mode = 'single';
     state.subshell = label;
     const sub = currentSubshell();
     state.m = model.preferredOrientation(sub);
     state.tasks = model.planTasks(state.conf, state.mode, { subshell: state.subshell, m: state.m }, effectiveBudget(state.mode, state.z));
+    resumeSpinForNewView();
     syncUrl(); updateOrbitalUI(state.tasks.reduce((s, t) => s + t.count, 0)); requestRebuild();
   }
   function chooseOrientation(m) {
     state.mode = 'single'; state.m = m;
     state.tasks = model.planTasks(state.conf, state.mode, { subshell: state.subshell, m: state.m }, effectiveBudget(state.mode, state.z));
+    resumeSpinForNewView();
     syncUrl(); updateOrbitalUI(state.tasks.reduce((s, t) => s + t.count, 0)); requestRebuild();
   }
   function setMode(mode) {
     if (mode === state.mode) return;
     state.mode = mode;
     state.tasks = model.planTasks(state.conf, state.mode, { subshell: state.subshell, m: state.m }, effectiveBudget(state.mode, state.z));
+    resumeSpinForNewView();
     syncUrl(); updateOrbitalUI(state.tasks.reduce((s, t) => s + t.count, 0)); requestRebuild();
   }
   function selectElement(z) {
@@ -264,6 +270,7 @@
     state.z = z; state.el = elements[z - 1];
     state.subshell = null; state.m = null;
     resolveChoices(null, null);
+    resumeSpinForNewView();
     syncUrl(); updateStaticUI(); updateOrbitalUI(state.tasks.reduce((s, t) => s + t.count, 0)); requestRebuild();
   }
 
