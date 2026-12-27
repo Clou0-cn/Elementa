@@ -114,6 +114,7 @@
   const state = {
     w: 0,
     h: 0,
+    bleed: 0,
     dpr: 1,
     time: 0,
     raf: 0,
@@ -173,6 +174,7 @@
     // The phone canvas is only ~226 px tall. Finer, proportionally smaller
     // offsets keep the same contour language there instead of coarse zigzags.
     const compact = state.w <= 760;
+    state.bleed = compact ? 0 : parseFloat(getComputedStyle(canvas.parentElement).getPropertyValue('--field-bleed')) || 0;
     state.lineGap = compact ? 9 : 10;
     state.pointGap = compact ? 24 : 30;
     state.ampX = compact ? clamp(state.w * 0.04, 16, 24) : 32;
@@ -218,13 +220,21 @@
       ctx.stroke();
     }
 
-    // Feather both horizontal edges all the way to zero: the field must dissolve
-    // into paper at the ticker and above the headline, never show a cut line.
+    // On desktop the container starts a little above the ticker rail and ends
+    // a little behind the headline. Feather only inside that bleed so the
+    // original field keeps essentially the same visible extent as before.
     ctx.globalCompositeOperation = 'destination-in';
     const fade = ctx.createLinearGradient(0, 0, 0, H);
     fade.addColorStop(0, 'rgba(0,0,0,0)');
-    fade.addColorStop(0.12, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.70, 'rgba(0,0,0,1)');
+    if (state.bleed > 0) {
+      const topEnd = Math.min(0.22, state.bleed / H);
+      const bottomStart = 1 - Math.min(0.28, (state.bleed * 1.35) / H);
+      fade.addColorStop(topEnd, 'rgba(0,0,0,1)');
+      fade.addColorStop(bottomStart, 'rgba(0,0,0,1)');
+    } else {
+      fade.addColorStop(0.12, 'rgba(0,0,0,1)');
+      fade.addColorStop(0.70, 'rgba(0,0,0,1)');
+    }
     fade.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, W, H);

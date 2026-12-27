@@ -273,10 +273,10 @@
   const RESOURCE_WEIGHTS = [
     ['/assets/css/site.css', 10118],
     ['/assets/css/loader.css', 6724],
-    ['/assets/css/home.css', 17695],
+    ['/assets/css/home.css', 17765],
     ['/assets/js/elements-data.js', 27931],
     ['/assets/js/nav-memory.js', 1591],
-    ['/assets/js/home.js', 14003],
+    ['/assets/js/home.js', 14489],
     ['/assets/js/runtime-check.js', 8418],
     ['/assets/fonts/elementa-serif.woff2', 226788],
     ['/assets/fonts/elementa-sans.woff2', 173940],

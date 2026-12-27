@@ -239,24 +239,21 @@
 }
 
 .field {
-  /* Overscan the viewport on both sides. The lines continue under the opaque
-     masthead / ticker and below the bottom edge, so there is no exposed field
-     boundary to hide with transparency. The feather only softens the extreme
-     off-screen ends and the last few pixels at the viewport floor. */
-  --field-bleed-top: clamp(56px, 8svh, 96px);
-  --field-bleed-bottom: clamp(64px, 10svh, 124px);
-  position: fixed;
+  /* Keep the original field rectangle and add a small paint bleed at both
+     hidden edges: upward under the opaque masthead / ticker, downward behind
+     the headline. This is not a full-window backdrop. */
+  --field-bleed: clamp(24px, 4svh, 40px);
+  position: absolute;
   z-index: 0;
-  top: calc(-1 * var(--field-bleed-top));
+  top: calc(-1 * var(--field-bleed));
   left: 0;
   width: 100%;
-  height: calc(100svh + var(--field-bleed-top) + var(--field-bleed-bottom));
+  height: calc(min(71%, 650px) + 2 * var(--field-bleed));
   pointer-events: none;
-  /* The gradient and this CSS mask run past the visible top; below the ticker
-     they are at full strength. At the very bottom they finish outside the
-     viewport, with only a soft tail visible behind the headline. */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 88%, transparent 100%);
+  /* Feather only inside that small bleed, never an inward fade across the
+     original composition. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--field-bleed), #000 calc(100% - var(--field-bleed)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--field-bleed), #000 calc(100% - var(--field-bleed)), transparent 100%);
 }
 #field {
   position: absolute;
@@ -484,6 +481,12 @@ html.is-loading .ticker-track { animation-play-state: paused; }
   .hint-touch { display: inline; }
 }
 
+@media (min-width: 761px) {
+  /* Let the small upward bleed paint behind the opaque ticker. Nothing else
+     needs to escape the hero, and no scrollable overflow is introduced. */
+  .hero { overflow: visible; }
+}
+
 @media (max-width: 420px) {
   .site-status { display: none; }
   .hero { padding-top: 24px; }
@@ -504,6 +507,7 @@ html.is-loading .ticker-track { animation-play-state: paused; }
 @media (max-height: 760px) and (min-width: 761px) {
   .hero-copy { top: 30px; }
   .hero-actions { margin-top: 22px; }
+  .field { height: calc(66% + 2 * var(--field-bleed)); }
   .title-lockup { bottom: 58px; --title-size: clamp(72px, 10.9vw, 154px); }
 }
 
