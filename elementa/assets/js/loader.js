@@ -268,23 +268,25 @@
   // The HTML has already parsed and this script is already executing, so those
   // two are known-complete from the first frame; every other item is counted
   // only after Resource Timing reports that it has really been downloaded.
-  const INDEX_WEIGHT = 7240;
-  const LOADER_WEIGHT = 14155;
+  const INDEX_WEIGHT = 10394;
+  const LOADER_WEIGHT = 14248;
   const RESOURCE_WEIGHTS = [
     ['/assets/css/site.css', 10118],
+    ['/assets/css/page-transition.css', 4268],
     ['/assets/css/loader.css', 6724],
     ['/assets/css/home.css', 17765],
     ['/assets/js/elements-data.js', 27931],
     ['/assets/js/nav-memory.js', 1591],
+    ['/assets/js/page-transition.js', 8578],
     ['/assets/js/home.js', 14933],
     ['/assets/js/runtime-check.js', 8418],
-    ['/assets/fonts/elementa-serif.woff2', 226788],
-    ['/assets/fonts/elementa-sans.woff2', 173940],
+    ['/assets/fonts/elementa-serif.woff2', 228344],
+    ['/assets/fonts/elementa-sans.woff2', 175236],
   ];
   const TOTAL_WEIGHT = INDEX_WEIGHT + LOADER_WEIGHT + RESOURCE_WEIGHTS.reduce((sum, item) => sum + item[1], 0);
   // Every synchronous stylesheet and script above this point has necessarily
   // finished before this file can execute, so those bytes are already known.
-  const FONT_WEIGHTS = RESOURCE_WEIGHTS.slice(7);
+  const FONT_WEIGHTS = RESOURCE_WEIGHTS.slice(9);
   const BASE_WEIGHT = TOTAL_WEIGHT - FONT_WEIGHTS.reduce((sum, item) => sum + item[1], 0);
 
   function measuredProgress() {
