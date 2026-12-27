@@ -2,6 +2,7 @@
 # 工作区里的其他目录、工具缓存、设计草稿、打包 ZIP 均不纳入版本管理。
 /*
 !.gitignore
+!README.md
 !elementa/
 !.github/
 !.dsh/
