@@ -95,8 +95,8 @@ a { color: inherit; }
 .ambient {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 49% 66% at var(--cloud-x, 46%) 48%, rgba(24, 87, 223, .175) 0%, rgba(22, 71, 162, .075) 41%, transparent 72%),
-    radial-gradient(ellipse 27% 39% at var(--cloud-x, 46%) 48%, rgba(94, 197, 255, .09), transparent 73%);
+    radial-gradient(ellipse 49% 66% at var(--cloud-x, 39.1%) 48%, rgba(24, 87, 223, .175) 0%, rgba(22, 71, 162, .075) 41%, transparent 72%),
+    radial-gradient(ellipse 27% 39% at var(--cloud-x, 39.1%) 48%, rgba(94, 197, 255, .09), transparent 73%);
   transition: background-position .45s ease;
 }
 .grain {
@@ -221,7 +221,7 @@ a { color: inherit; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .panel-head h2 { margin: 0; color: var(--ink); font: 500 14px/1.2 var(--sans); letter-spacing: .04em; }
 .mode-readout { color: var(--accent); font-size: 11px; letter-spacing: .035em; white-space: nowrap; }
-.scope-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-top: 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(123, 165, 208, .04); }
+.scope-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; margin-top: 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(123, 165, 208, .04); }
 .scope-switch button { appearance: none; height: 31px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
 .scope-switch button:hover { color: var(--soft); }
 .scope-switch button[aria-pressed="true"] { color: var(--accent); background: var(--chip-on-bg); box-shadow: inset 0 0 0 1px rgba(126, 222, 255, .23); }
@@ -327,6 +327,7 @@ a { color: inherit; }
   .back { font-size: 11.5px; padding: 8px 11px 8px 10px; gap: 6px; }
   .back span { font-size: 14px; }
   .cloud-main { display: flex; flex-direction: column; }
+  .ambient { --cloud-x: 44%; }
   .cloud-main::before { display: none; }
   .field { position: relative; inset: auto; flex: none; width: 100%; height: min(58vh, 510px); margin-top: 74px; }
   .info-panel { position: relative; top: auto; right: auto; width: auto; max-height: none; overflow: visible; margin: 8px 22px 0; padding-top: 20px; border-top: 1px solid var(--line); }

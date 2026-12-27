@@ -31,7 +31,8 @@
   const params = new URLSearchParams(location.search);
   let initialZ = parseInt(params.get('z'), 10);
   if (!Number.isInteger(initialZ) || initialZ < 1 || initialZ > 118) initialZ = 6;
-  const initialMode = params.get('mode') === 'all' ? 'all' : 'single';
+  const requestedMode = params.get('mode');
+  const initialMode = requestedMode === 'all' ? 'all' : requestedMode === 'density' ? 'density' : 'single';
   const initialSub = params.get('sub');
   const initialM = params.has('m') ? Number(params.get('m')) : null;
 
@@ -91,7 +92,7 @@
     if (state.mode === 'single') {
       url.searchParams.set('mode', 'single'); url.searchParams.set('sub', state.subshell); url.searchParams.set('m', state.m);
     } else {
-      url.searchParams.set('mode', 'all'); url.searchParams.delete('sub'); url.searchParams.delete('m');
+      url.searchParams.set('mode', state.mode); url.searchParams.delete('sub'); url.searchParams.delete('m');
     }
     history.replaceState(null, '', url.href);
   }
@@ -141,7 +142,7 @@
     const el = state.el;
     document.title = `${el.nameZh} ${el.symbol} 的电子概率云 — 元素志 ELEMENTA`;
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', `${el.nameZh}（${el.symbol}）的电子概率云：从氢样波函数的概率密度中采样，旋转、深度缩放，并切换单个轨道或全部已占轨道叠加。`);
+    if (meta) meta.setAttribute('content', `${el.nameZh}（${el.symbol}）的电子概率云：从氢样波函数的概率密度中采样，旋转、深度缩放，并切换单个轨道、全部已占轨道或总电子密度。`);
     $('backToAtom').href = `element.html?z=${el.z}`;
     $('backName').textContent = el.nameZh;
     $('infoZ').textContent = String(el.z);
@@ -217,14 +218,23 @@
         : `点密度 ∝ |ψ<sub>${sub.n}${sub.letter}, ${orient.label.replace(/^[spdf]_/, '')}</sub>|²`;
       $('densityCaption').textContent = '单个实轨道 · 越亮，越可能在这里发现电子';
       $('numbersReadout').innerHTML = `<div><span>主量子数</span><b><i>n</i> = ${sub.n}</b></div><div><span>角量子数</span><b><i>ℓ</i> = ${sub.l}</b></div><div><span>空间取向</span><b>${sub.letter}<sub>${orient.label.replace(/^[spdf]_/, '')}</sub></b></div>`;
-    } else {
-      $('modeReadout').textContent = '全部轨道叠加';
+    } else if (state.mode === 'all') {
+      $('modeReadout').textContent = '全部轨道 · 各自呈现';
       $('occupiedHint').textContent = '点一个亚层，单独看它的形状';
       $('orbitalLabel').textContent = '全部已占轨道';
-      $('orbitalNote').textContent = `${state.conf.length} 个亚层 · ${state.z} 个电子 · 按占据数加权求和`;
+      $('orbitalNote').textContent = `${state.tasks.length} 个空间轨道 · 每个单独呈现 · 亮度按尺度作展示补偿`;
+      phase.hidden = false;
+      $('densityFormula').textContent = '每个已占空间轨道分别显示 · 非总密度叠加';
+      $('densityCaption').textContent = '外价层更醒目，便于看清形状；亮度不代表轨道之间的真实相对强度';
+      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>空间轨道</span><b><i>${state.tasks.length}</i></b></div><div><span>概率采样点</span><b><i>${Number(plannedCount || 0).toLocaleString('en-US')}</i></b></div>`;
+    } else {
+      $('modeReadout').textContent = '总电子密度';
+      $('occupiedHint').textContent = '点一个亚层，单独看它的形状';
+      $('orbitalLabel').textContent = '总电子密度';
+      $('orbitalNote').textContent = `${state.conf.length} 个亚层 · ${state.z} 个电子 · 所有轨道按占据数加权求和`;
       phase.hidden = true;
       $('densityFormula').innerHTML = '点密度 ∝ Σ<sub>i</sub> |ψ<sub>i</sub>|²';
-      $('densityCaption').textContent = '各轨道按电子占据数加权 · 越亮，越可能在这里发现电子';
+      $('densityCaption').textContent = '真实相对权重：越亮越可能找到电子。闭合内壳近似球对称，所以重元素的整体密度近似球形。';
       $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div><div><span>概率采样点</span><b><i>${Number(plannedCount || 0).toLocaleString('en-US')}</i></b></div>`;
     }
   }
@@ -264,7 +274,7 @@
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     targetDrawer = open ? 1 : 0;
     if (reduce) drawerT = targetDrawer;
-    root.style.setProperty('--cloud-x', open ? '50%' : '46%');
+    root.style.setProperty('--cloud-x', open ? '50%' : `${(collapsedRatio() * 100).toFixed(3)}%`);
     if (open && focus) {
       if (selectedButton) selectedButton.scrollIntoView({ block: 'nearest' });
       setTimeout(() => search.focus({ preventScroll: true }), reduce ? 0 : 380);
@@ -294,7 +304,7 @@
         out[b] = x; out[b + 1] = y; out[b + 2] = z;
         out[b + 3] = color[0]; out[b + 4] = color[1]; out[b + 5] = color[2];
         out[b + 6] = baseSize * (single ? .62 + r1 * .76 : .58 + r1 * .68);
-        out[b + 7] = (single ? .82 + r2 * .42 : .78 + r2 * .54) * (task.kind === 'full' ? .84 : 1);
+        out[b + 7] = (single ? .82 + r2 * .42 : .78 + r2 * .54) * (task.kind === 'full' ? .84 : 1) * (task.boost || 1);
         index++;
       }
       const mean = model.radialTable(task.n, task.l).meanRho * task.n / (2 * task.zeff);
@@ -302,7 +312,12 @@
       if (onProgress) await onProgress(index, total, task);
       if (token !== activeToken) return null;
     }
-    return { array: out, count: index, tasks, budget: total, meanRadiusA0: weightedMean / weights, seed };
+    let fitMean = weightedMean / weights;
+    if (state.mode === 'all') {
+      const pref = model.preferredSubshell(state.conf);
+      fitMean = model.radialTable(pref.n, pref.l).meanRho * pref.n / (2 * pref.zeff);
+    }
+    return { array: out, count: index, tasks, budget: total, meanRadiusA0: fitMean, seed };
   }
 
   /* ── WebGL renderer ────────────────────────────────────────────────── */
@@ -332,14 +347,11 @@
       uniform float uMaxPoint;
       uniform float uAtten;
       uniform float uSizeMult;
-      uniform float uCx, uSx, uCy, uSy, uCz, uSz;
+      uniform mat3 uRot;
       varying vec3 vColor;
       varying float vAlpha;
       void main() {
-        vec3 p = aPos;
-        p = vec3(p.x, p.y * uCx - p.z * uSx, p.y * uSx + p.z * uCx);
-        p = vec3(p.x * uCy + p.z * uSy, p.y, -p.x * uSy + p.z * uCy);
-        p = vec3(p.x * uCz - p.y * uSz, p.x * uSz + p.y * uCz, p.z);
+        vec3 p = uRot * aPos;
         vec2 screen = uCenter + p.xy * uScale * uZoom;
         gl_Position = vec4(screen.x / uRes.x * 2.0 - 1.0, 1.0 - screen.y / uRes.y * 2.0, 0.0, 1.0);
         float depth = clamp(0.72 + p.z * 0.058, 0.55, 1.0);
@@ -377,7 +389,7 @@
     } catch (error) { console.error(error); return null; }
     const loc = {};
     for (const n of ['aPos', 'aColor', 'aStyle']) loc[n] = gl.getAttribLocation(program, n);
-    for (const n of ['uRes', 'uCenter', 'uScale', 'uZoom', 'uDpr', 'uDot', 'uAlpha', 'uMaxPoint', 'uAtten', 'uSizeMult', 'uPass', 'uCx', 'uSx', 'uCy', 'uSy', 'uCz', 'uSz']) loc[n] = gl.getUniformLocation(program, n);
+    for (const n of ['uRes', 'uCenter', 'uScale', 'uZoom', 'uDpr', 'uDot', 'uAlpha', 'uMaxPoint', 'uAtten', 'uSizeMult', 'uPass', 'uRot']) loc[n] = gl.getUniformLocation(program, n);
     buffer = gl.createBuffer();
     let maxPoint = 256;
     try { maxPoint = Math.min(1024, gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 256); } catch (error) {}
@@ -407,9 +419,7 @@
         gl.uniform1f(loc.uAlpha, v.alpha);
         gl.uniform1f(loc.uMaxPoint, maxPoint);
         gl.uniform1f(loc.uAtten, v.atten);
-        gl.uniform1f(loc.uCx, Math.cos(v.rx)); gl.uniform1f(loc.uSx, Math.sin(v.rx));
-        gl.uniform1f(loc.uCy, Math.cos(v.ry)); gl.uniform1f(loc.uSy, Math.sin(v.ry));
-        gl.uniform1f(loc.uCz, Math.cos(v.rz)); gl.uniform1f(loc.uSz, Math.sin(v.rz));
+        gl.uniformMatrix3fv(loc.uRot, false, v.matrix);
         gl.uniform1f(loc.uSizeMult, 1); gl.uniform1f(loc.uPass, 0); gl.uniform1f(loc.uAlpha, v.alpha);
         gl.drawArrays(gl.POINTS, 0, count);
         gl.uniform1f(loc.uSizeMult, 4.1); gl.uniform1f(loc.uPass, 1); gl.uniform1f(loc.uAlpha, v.glow);
@@ -429,13 +439,11 @@
         ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
         ctx.clearRect(0, 0, v.width, v.height);
         ctx.globalCompositeOperation = 'lighter';
-        const cx = Math.cos(v.rx), sx = Math.sin(v.rx), cy = Math.cos(v.ry), sy = Math.sin(v.ry), cz = Math.cos(v.rz), sz = Math.sin(v.rz);
+        const m = v.matrix;
         const step = Math.max(1, Math.floor(total / cutoff));
         for (let i = 0; i < total; i += step) {
-          const b = i * 8; let x = array[b], y = array[b + 1], z = array[b + 2];
-          let y1 = y * cx - z * sx, z1 = y * sx + z * cx;
-          let x1 = x * cy + z1 * sy; z1 = -x * sy + z1 * cy;
-          const x2 = x1 * cz - y1 * sz, y2 = x1 * sz + y1 * cz;
+          const b = i * 8; const x = array[b], y = array[b + 1], z = array[b + 2];
+          const x2 = m[0] * x + m[3] * y + m[6] * z, y2 = m[1] * x + m[4] * y + m[7] * z;
           const sxp = v.centerX + x2 * v.baseScale * v.zoom, syp = v.centerY + y2 * v.baseScale * v.zoom;
           if (sxp < -4 || sxp > v.width + 4 || syp < -4 || syp > v.height + 4) continue;
           const a = (v.alpha / 0.052) * array[b + 7] * 0.48;
@@ -454,14 +462,46 @@
   const radiusNote = $('radiusNote');
   const INITIAL_RX = 40 * Math.PI / 180, INITIAL_RY = -26 * Math.PI / 180;
   const MIN_ZOOM = 0.32, MAX_ZOOM = 160;
-  let rx = INITIAL_RX, ry = INITIAL_RY, targetRX = INITIAL_RX, targetRY = INITIAL_RY;
-  const rz = 0;
+  // Screen-space quaternion orbit. Deltas are always applied about the
+  // camera's right/up axes, so the visible surface follows the pointer even
+  // after the atom has been turned around to its back side.
+  function qAxis(x, y, z, angle) {
+    const s = Math.sin(angle / 2);
+    return { x: x * s, y: y * s, z: z * s, w: Math.cos(angle / 2) };
+  }
+  function qMul(a, b) {
+    return {
+      x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+      y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+      z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+      w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    };
+  }
+  function qNorm(q) { const l = Math.hypot(q.x, q.y, q.z, q.w) || 1; return { x: q.x / l, y: q.y / l, z: q.z / l, w: q.w / l }; }
+  function qSlerp(a, b, t) {
+    let cos = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+    let bx = b.x, by = b.y, bz = b.z, bw = b.w;
+    if (cos < 0) { cos = -cos; bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    if (cos > .9994) return qNorm({ x: a.x + (bx - a.x) * t, y: a.y + (by - a.y) * t, z: a.z + (bz - a.z) * t, w: a.w + (bw - a.w) * t });
+    const theta = Math.acos(Math.min(1, cos)), sa = Math.sin(theta), wa = Math.sin((1 - t) * theta) / sa, wb = Math.sin(t * theta) / sa;
+    return { x: a.x * wa + bx * wb, y: a.y * wa + by * wb, z: a.z * wa + bz * wb, w: a.w * wa + bw * wb };
+  }
+  function qMatrix(q) {
+    const x = q.x, y = q.y, z = q.z, w = q.w;
+    return new Float32Array([
+      1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y),
+      2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x),
+      2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y),
+    ]);
+  }
+  const INITIAL_Q = qNorm(qMul(qAxis(0, 1, 0, INITIAL_RY), qAxis(1, 0, 0, INITIAL_RX)));
+  let currentQ = { ...INITIAL_Q }, targetQ = { ...INITIAL_Q };
   let zoom = 1, targetZoom = 1;
   let drawerT = 0, targetDrawer = 0;
   let autoSpin = !reduce;
   let dragging = false;
   let dragMoved = false, dragTravel = 0;
-  let cssW = 1, cssH = 1, dpr = 1;
+  let cssW = 1, cssH = 1, dpr = 1, collapsedX = .391;
   let niceR = 3, ringBase = 300, baseScale = 100;
   const pointers = new Map();
   let pinchDist = 0;
@@ -486,16 +526,28 @@
     cssW = canvas.clientWidth || innerWidth; cssH = canvas.clientHeight || innerHeight;
     dpr = Math.min(2, Math.round((devicePixelRatio || 1) * 100) / 100);
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    collapsedX = collapsedRatio();
+    if (!body.classList.contains('drawer-open')) root.style.setProperty('--cloud-x', `${(collapsedX * 100).toFixed(3)}%`);
     refit();
+  }
+  function collapsedRatio() {
+    if (cssW <= 800) return .44;
+    const panel = $('infoPanel');
+    if (panel) {
+      const left = panel.getBoundingClientRect().left;
+      if (left > 120 && left < cssW) return clamp((left * .5) / cssW, .33, .47);
+    }
+    return .391;
   }
   function baseCenter() {
     const t = drawerT * drawerT * (3 - 2 * drawerT);
-    const ratio = .46 + (.5 - .46) * t;
+    const collapsed = cssW <= 800 ? .44 : collapsedX;
+    const ratio = collapsed + (.5 - collapsed) * t;
     return { x: cssW * ratio, y: cssH * .483 };
   }
   function snapIfReduce() {
     if (!reduce) return;
-    zoom = targetZoom; rx = targetRX; ry = targetRY; drawerT = targetDrawer;
+    zoom = targetZoom; currentQ = { ...targetQ }; drawerT = targetDrawer;
   }
   function zoomTo(newZoom) {
     newZoom = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
@@ -507,9 +559,9 @@
     zoomTo(targetZoom * factor);
   }
   function resetView(instant = false) {
-    targetRX = INITIAL_RX; targetRY = INITIAL_RY;
+    targetQ = { ...INITIAL_Q };
     targetZoom = 1;
-    if (instant || reduce) { rx = targetRX; ry = targetRY; zoom = 1; }
+    if (instant || reduce) { currentQ = { ...targetQ }; zoom = 1; }
   }
   function setSpin(on) {
     autoSpin = on;
@@ -519,11 +571,12 @@
   function applyAndRender() {
     const c = baseCenter();
     const centerX = c.x, centerY = c.y;
+    const allAlpha = Math.min(coarse ? .49 : .55, .24 + .009 * (state.tasks.length - 1));
     const view = {
-      width: cssW, height: cssH, dpr, centerX, centerY, baseScale, zoom, rx, ry, rz,
+      width: cssW, height: cssH, dpr, centerX, centerY, baseScale, zoom, matrix: qMatrix(currentQ),
       dot: 4.1,
-      alpha: state.mode === 'single' ? 0.24 : (coarse ? 0.145 : 0.14),
-      glow: state.mode === 'single' ? 0.0055 : 0.003,
+      alpha: state.mode === 'single' ? 0.24 : state.mode === 'all' ? allAlpha : (coarse ? 0.145 : 0.14),
+      glow: state.mode === 'single' ? 0.0055 : state.mode === 'all' ? Math.min(.007, .0055 + (allAlpha - .24) * .006) : 0.003,
       atten: -0.55,
     };
     if (renderer) renderer.render(view);
@@ -541,14 +594,13 @@
   function frame(now) {
     const dt = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : 0; lastFrame = now;
     const k = reduce ? 1 : 1 - Math.exp(-dt * 11.5);
-    const rotK = reduce ? 1 : 1 - Math.exp(-dt * 8.5);
-    zoom += (targetZoom - zoom) * k; rx += (targetRX - rx) * rotK; ry += (targetRY - ry) * rotK;
+    const rotK = reduce ? 1 : 1 - Math.exp(-dt * 12.5);
+    zoom += (targetZoom - zoom) * k;
+    currentQ = qSlerp(currentQ, targetQ, rotK);
     drawerT += (targetDrawer - drawerT) * k;
     if (Math.abs(targetZoom - zoom) < 1e-4) zoom = targetZoom;
-    if (Math.abs(targetRX - rx) < 1e-4) rx = targetRX;
-    if (Math.abs(targetRY - ry) < 1e-4) ry = targetRY;
     if (Math.abs(targetDrawer - drawerT) < 1e-4) drawerT = targetDrawer;
-    if (autoSpin && !dragging && !reduce && !document.hidden) targetRY += dt * .052;
+    if (autoSpin && !dragging && !reduce && !document.hidden) targetQ = qNorm(qMul(qAxis(0, 1, 0, dt * .052), targetQ));
     applyAndRender();
     requestAnimationFrame(frame);
   }
@@ -582,11 +634,11 @@
         if (dragTravel <= 4) return;
         dragMoved = true;
       }
-      // Screen-horizontal drag turns around the screen-vertical axis;
-      // screen-vertical drag tilts around the horizontal axis. The model
-      // origin never pans. Pitch is clamped like a hand-tracked orbit.
-      targetRY += dx * .006;
-      targetRX = clamp(targetRX + dy * .006, -1.4, 1.4);
+      // Pre-multiply by rotations around the camera's own axes. This keeps
+      // "drag right = visible surface moves right" and "drag down = visible
+      // surface moves down" on every side of the atom, including its back.
+      const turn = qMul(qAxis(0, 1, 0, dx * .006), qAxis(1, 0, 0, -dy * .006));
+      targetQ = qNorm(qMul(turn, targetQ));
     }
     else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -610,10 +662,10 @@
   canvas.addEventListener('dblclick', (e) => { e.preventDefault(); resetView(); if (!reduce) setSpin(true); });
   canvas.addEventListener('keydown', (e) => {
     let handled = true;
-    if (e.key === 'ArrowLeft') targetRY -= .13;
-    else if (e.key === 'ArrowRight') targetRY += .13;
-    else if (e.key === 'ArrowUp') targetRX = clamp(targetRX - .09, -1.4, 1.4);
-    else if (e.key === 'ArrowDown') targetRX = clamp(targetRX + .09, -1.4, 1.4);
+    if (e.key === 'ArrowLeft') targetQ = qNorm(qMul(qAxis(0, 1, 0, -.13), targetQ));
+    else if (e.key === 'ArrowRight') targetQ = qNorm(qMul(qAxis(0, 1, 0, .13), targetQ));
+    else if (e.key === 'ArrowUp') targetQ = qNorm(qMul(qAxis(1, 0, 0, .09), targetQ));
+    else if (e.key === 'ArrowDown') targetQ = qNorm(qMul(qAxis(1, 0, 0, -.09), targetQ));
     else if (e.key === '+' || e.key === '=') zoomFromControls(1.5);
     else if (e.key === '-') zoomFromControls(1 / 1.5);
     else if (e.key === '0' || e.key === 'Home') resetView();
@@ -636,6 +688,14 @@
   document.addEventListener('pointerdown', (e) => {
     if (body.classList.contains('drawer-open') && !drawer.contains(e.target) && !tab.contains(e.target)) setDrawer(false, false);
   }, true);
+  // Small read-only introspection hook for interaction checks.
+  window.ElementaCloud = {
+    get orientation() { return { x: currentQ.x, y: currentQ.y, z: currentQ.z, w: currentQ.w }; },
+    project(x, y, z) {
+      const m = qMatrix(currentQ);
+      return [m[0] * x + m[3] * y + m[6] * z, m[1] * x + m[4] * y + m[7] * z];
+    },
+  };
   window.addEventListener('resize', () => { resizeRenderer(); snapIfReduce(); });
   reduceQuery.addEventListener && reduceQuery.addEventListener('change', (event) => {
     reduce = event.matches;
@@ -685,7 +745,10 @@
       const orient = currentOrientation();
       $('numbersReadout').innerHTML = `<div><span>主量子数</span><b><i>n</i> = ${s.n}</b></div><div><span>角量子数</span><b><i>ℓ</i> = ${s.l}</b></div><div><span>${s.l === 0 ? '轨道形状' : '空间取向'}</span><b>${s.l === 0 ? '球形对称' : `${s.label[1]}<sub>${orient.label.replace(/^[spdf]_/, '')}</sub>`}</b></div>`;
     } else {
-      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div><div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div><div><span>概率采样点</span><b><i>${item.count.toLocaleString('en-US')}</i></b></div>`;
+      const second = state.mode === 'all'
+        ? `<div><span>空间轨道</span><b><i>${state.tasks.length}</i></b></div>`
+        : `<div><span>占据亚层</span><b><i>${state.conf.length}</i></b></div>`;
+      $('numbersReadout').innerHTML = `<div><span>电子总数</span><b><i>N</i> = ${state.z}</b></div>${second}<div><span>概率采样点</span><b><i>${item.count.toLocaleString('en-US')}</i></b></div>`;
     }
   }
 
@@ -722,7 +785,7 @@
     setSpin(autoSpin);
     setBoot(4, '读取电子排布…', `${state.el.config} · ${state.conf.length} 个占据亚层`);
     await raf();
-    setBoot(11, '应用 Slater 屏蔽规则…', `有效核电荷 Z_eff · ${state.mode === 'single' ? state.subshell + ' 单轨道' : '全部占据轨道'}`);
+    setBoot(11, '应用 Slater 屏蔽规则…', `有效核电荷 Z_eff · ${state.mode === 'single' ? state.subshell + ' 单轨道' : state.mode === 'all' ? '全部已占空间轨道' : '总电子密度'}`);
     await raf();
     setBoot(18, '构造径向概率分布 r²|Rₙₗ|²…', '氢样波函数 · 实球谐函数');
     await raf();
